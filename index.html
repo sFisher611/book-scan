@@ -7,8 +7,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <style>
-:root{--bg:#f3f1ec;--pn:#fff;--ink:#1d1f24;--mut:#6b6f78;--ln:#d9d5cb;--acc:#1f5fd6;--acc2:#e7eefc;--ok:#1b7f4b;--warn:#fff4cc;font-family:"Segoe UI",system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#15171b;--pn:#1e2127;--ink:#e8e9ec;--mut:#9a9fa9;--ln:#343943;--acc:#6b9bff;--acc2:#222c44;--ok:#4cc38a;--warn:#403a1c}}
+:root{--bg:#f3f1ec;--pn:#fff;--ink:#1d1f24;--mut:#6b6f78;--ln:#d9d5cb;--acc:#1f5fd6;--acc2:#e7eefc;--ok:#1b7f4b;--warn:#fff4cc;--lk:#ffe0a3;--lkln:#e08a00;--lkok:#cdeedb;font-family:"Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#15171b;--pn:#1e2127;--ink:#e8e9ec;--mut:#9a9fa9;--ln:#343943;--acc:#6b9bff;--acc2:#222c44;--ok:#4cc38a;--warn:#403a1c;--lk:#5a4012;--lkok:#1d4a33}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
 header{padding:12px 16px;border-bottom:1px solid var(--ln);background:var(--pn);position:sticky;top:0;z-index:5}
@@ -60,6 +60,7 @@ kbd{font:11.5px Consolas,monospace;background:var(--acc2);border:1px solid var(-
 #list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .pc{border:1px solid var(--ln);border-radius:8px;background:var(--pn);padding:6px 8px}
 .pc:focus-within{border-color:var(--acc)}
+.pc.has-lk{border-left:4px solid var(--lkln)}
 .ph{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
 .ph .sp{flex:1}.ph button,.ph select{padding:2px 7px;font-size:12.5px}
 .ix{color:var(--mut);font-size:12px;min-width:26px}
@@ -83,6 +84,19 @@ table.et th:focus,table.et td:focus{outline:2px solid var(--acc);outline-offset:
 button.danger{color:#c0392b;border-color:#c0392b}
 .tg{font-weight:600;white-space:nowrap}
 .dd{border-bottom:2px dotted var(--acc);background:var(--acc2);cursor:help}
+/* ichki havola (internal link) belgilari */
+.dd.lk{background:var(--lk);border-bottom:2px solid var(--lkln);border-radius:3px;padding:0 1px}
+.dd.lk::after{content:'🔗';font-size:.68em;vertical-align:super;margin-left:1px;user-select:none}
+.dd.lk.ok{background:var(--lkok);border-bottom-color:var(--ok)}
+.dd.lk.ok::after{content:'✓';color:var(--ok);font-weight:700}
+.lks{margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln);display:flex;flex-direction:column;gap:5px}
+.lkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;background:var(--lk);border-radius:6px;padding:4px 7px}
+.lkr.ok{background:var(--lkok)}
+.lkr .lkt{font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.lkr .lkd{flex:1 1 220px;min-width:180px;line-height:1.4}
+.lkr button{padding:1px 7px;font-size:12px}
+.flash{animation:fl 1.4s}
+@keyframes fl{0%,65%{outline:3px solid var(--lkln);outline-offset:2px}100%{outline:3px solid transparent;outline-offset:2px}}
 #fab{position:fixed;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.3);background:var(--acc);color:#fff;border-color:var(--acc)}
 #ddlg textarea{width:100%;min-height:110px;font:inherit;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:6px}
 #dSel{background:var(--acc2);padding:4px 8px;border-radius:6px;margin:0 0 8px;font-weight:600}
@@ -94,6 +108,18 @@ button.danger{color:#c0392b;border-color:#c0392b}
 #vsplit:hover::before,#vsplit.drag::before{background:var(--acc)}
 body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-events:none}
 #pNav{margin-top:0}
+/* havola: mini PDF ko'rinishi */
+.lkr .sp{flex:1 1 auto}
+.lkr .lkm{color:var(--mut);font-size:12px}
+.lkr textarea.lke{flex:1 1 100%;min-height:40px;font:inherit;font-size:13px;line-height:1.4;resize:vertical;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:5px;padding:4px 6px}
+.pv{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 12px;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:8px}
+.pv .pvlg{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.pvc{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}
+.pvc .cap{font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pvc .cap button,.pvlg button{padding:1px 7px;font-size:12px}
+.pvc canvas{display:block;border:1px solid var(--ln);border-radius:4px;background:#fff;max-width:100%;height:auto}
+.pvl{font-size:12px;color:var(--mut)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
 </style>
 </head>
 <body>
@@ -134,6 +160,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     <label><input type="checkbox" id="cFmt" checked> Qalin/qiyani aniqlash</label>
     <label><input type="checkbox" id="cHF" checked> Sahifa raqami/sarlavhasini tashlash</label>
     <label><input type="checkbox" id="cMerge" checked> Uzilgan abzasni ulash</label>
+    <label title="PDFdagi ichki havola olib borgan joydagi matn izoh (discription) sifatida olinadi"><input type="checkbox" id="cLink" checked> 🔗 Ichki havola manzilidagi matnni izoh qilib olish</label>
     <label>Abzas ajratish <select id="sSens"><option value="0">odatiy</option><option value="1">ko'proq ajrat</option><option value="2">kamroq ajrat</option></select></label>
   </div>
   </div>
@@ -160,11 +187,14 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     </div>
     <div class="row tb edTools">
       <button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline" title="Tagiga chizish (Ctrl+U)"><u>U</u></button><button data-cmd="strikeThrough" title="O'rtasiga chizish (Ctrl+Shift+X)"><s>S</s></button>
-      <button data-cmd="removeFormat" title="Belgilangan matn formatini tozalash">Format tozalash</button>
+      <button id="removeFmt" data-cmd="removeFormat" title="Belgilangan matn formatini tozalash">Format tozalash</button>
       <span class="szg"><label>Razmer <input type="number" id="fsz" list="fszl" min="8" max="96" step="1" value="15" style="width:62px" title="Belgilangan matn razmeri (Enter — qo'llash)"></label>
         <datalist id="fszl"><option>10</option><option>12</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option></datalist>
         <button id="szApply" title="Razmerni qo'llash">✓</button><button id="szDec" title="Kichraytirish (Ctrl+Shift+,)">A−</button><button id="szInc" title="Kattalashtirish (Ctrl+Shift+.)">A＋</button><button id="szReset" title="Asl razmerga qaytarish">Asl</button></span>
       <button id="bDesc" title="Belgilangan so'zga izoh (discription) qo'shish. Izohli so'zni Ctrl+bosish bilan ham tahrirlash mumkin">💬 Izoh</button>
+      <button id="bLkNext" title="Joriy section'dagi keyingi ichki havolali matnga o'tish">🔗 Keyingi havola</button>
+      <button id="bPv" title="Hamma havolalar ostida PDFning tegishli joyini kichik oynada ko'rsatish (asosiy PDF o'zgarmaydi)">👁 Havolalarni PDFda ko'rsatish</button>
+      <button id="bLkClean" class="danger" title="Joriy section'dagi barcha ichki havola izohlarini olib tashlaydi (matn qoladi)">🔗✕ Hammasini olib tashlash</button>
     </div>
     <div class="row" id="jsTools" hidden>
       <select id="jsScope"><option value="cur">Joriy bob</option><option value="all">Hamma boblar</option></select>
@@ -186,7 +216,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
       <div class="row tb edTools"><button data-add="p">＋ Abzas</button><button data-add="img">＋ Rasm</button><button data-add="sep">＋ Σ</button><button data-add="evo">＋ Evolution</button><button data-add="h">＋ Sarlavha</button><button data-add="table">▦ Jadval</button><button data-add="ul">• Ro'yxat</button><button data-add="ol">1. Ro'yxat</button></div>
     </div>
   </div>
-  <p class="hint edTools edet">Enter — abzasni kursor joyidan ikkiga bo'ladi. Abzas boshida Backspace — oldingisiga qo'shadi. Belgilangan matnga B / I / U / <s>S</s> (o'rtasiga chizish) va razmer (A− / A＋ yoki raqam + Enter) qo'llanadi. <b>Izoh:</b> so'zni belgilab 💬 Izoh tugmasini bosing — JSON'ga <code>discription</code> maydoni bilan tushadi; izohli so'zni <kbd>Ctrl</kbd>+bosib tahrirlash mumkin. Matn abzasidagi ⯇/▭/⯈ tugmasi matnni chap/markaz/o'ngga tekislaydi. Bobning "part/subtitle" nomidan volume, chapter, section title/subtitle avtomatik to'ldiriladi — xohlasangiz yuqoridagi maydonlarda o'zgartiring. Bir chapter ichida bir nechta section ochish mumkin (＋ Section).</p>
+  <p class="hint edTools edet">Enter — abzasni kursor joyidan ikkiga bo'ladi. Abzas boshida Backspace — oldingisiga qo'shadi. Belgilangan matnga B / I / U / <s>S</s> (o'rtasiga chizish) va razmer (A− / A＋ yoki raqam + Enter) qo'llanadi. <b>Izoh:</b> so'zni belgilab 💬 Izoh tugmasini bosing — JSON'ga <code>discription</code> maydoni bilan tushadi; izohli so'zni <kbd>Ctrl</kbd>+bosib tahrirlash mumkin. <b>🔗 Ichki havola:</b> PDFdagi havolali matn to'q sariq rangda belgilanadi va abzas tagida «PDFning qaysi joyi → qaysi sahifa/matn» ko'rsatiladi. U yerdan havolani <b>qoldirish (✓)</b>, <b>olib tashlash</b>, <b>oldingi matnga biriktirish</b> yoki matni bilan o'chirish mumkin. <b>👁 PDFda ko'rish</b> — havola turgan joy (to'q sariq) va u olib boradigan joy (yashil — izohga olingan matn) kichik oynada chiqadi, asosiy PDF o'zgarmaydi; ＋ Keyingi qator / − Qator bilan izohga olinadigan matnni kengaytirish yoki qisqartirish, izoh matnini esa to'g'ridan-to'g'ri tahrirlash mumkin. Matn abzasidagi ⯇/▭/⯈ tugmasi matnni chap/markaz/o'ngga tekislaydi. Bobning "part/subtitle" nomidan volume, chapter, section title/subtitle avtomatik to'ldiriladi — xohlasangiz yuqoridagi maydonlarda o'zgartiring. Bir chapter ichida bir nechta section ochish mumkin (＋ Section).</p>
   <div id="list"></div>
   <div id="jsonView" hidden></div>
 </section>
@@ -210,6 +240,18 @@ const med=a=>{if(!a.length)return 0;a=[...a].sort((x,y)=>x-y);return a[a.length>
 const mode=a=>{const m={};let best=a[0],n=0;a.forEach(v=>{m[v]=(m[v]||0)+1;if(m[v]>n){n=m[v];best=v}});return best};
 const SENS={0:[1.5,.8],1:[1.25,.5],2:[1.9,1.5]};
 const KEY='pdf-kitob-json-v1';
+const LK='🔗',isLk=d=>!!d&&d.startsWith(LK),isLkOk=d=>!!d&&d.startsWith(LK+'✓');
+/* havola izohi: 🔗[✓] matn \u2063 meta(sp,tp,x0,y0,x1,y1,ty,n). Eksportda faqat "matn" chiqadi */
+const SEP='\u2063';
+function parseLk(d){d=d||'';if(!isLk(d))return{ok:false,text:d,meta:null};
+  let s=d.replace(/^🔗(✓)?\s*/,''),meta=null;const k=s.indexOf(SEP);
+  if(k>=0){const a=s.slice(k+1).split(',');s=s.slice(0,k);
+    meta={sp:+a[0],tp:+a[1],x0:+a[2],y0:+a[3],x1:+a[4],y1:+a[5],ty:(a[6]===''||a[6]===undefined)?null:+a[6],n:a[7]?+a[7]:0}}
+  else{const m=/PDF (\d+)-bet \(yuqoridan ~(\d+)%\) → (\d+)-bet(?:: «(.*)»)?/.exec(s);
+    if(m){meta={sp:+m[1],ypct:+m[2],tp:+m[3],n:0};s=m[4]!==undefined?m[4]:''}}
+  return{ok:isLkOk(d),text:s,meta}}
+const mkLk=(text,m,ok)=>LK+(ok?'✓':'')+' '+text+(m?SEP+[m.sp,m.tp,m.x0,m.y0,m.x1,m.y1,m.ty==null?'':m.ty,m.n||''].join(','):'');
+const dOut=r=>!r.d?'':isLk(r.d)?parseLk(r.d).text:r.d;
 
 /* ---------- state ---------- */
 const newSec=()=>({paras:[]}),newCh=()=>({sections:[newSec()]});
@@ -242,7 +284,7 @@ function joinRuns(a,b){a=a.map(r=>({...r}));b=b.map(r=>({...r}));if(!a.length)re
 const plain=p=>p.runs.map(r=>r.t).join('');
 function runsHtml(rs){return rs.map(r=>{let h=esc(r.t);if(r.st)h='<s>'+h+'</s>';if(r.u)h='<u>'+h+'</u>';if(r.i)h='<i>'+h+'</i>';if(r.b)h='<b>'+h+'</b>';
   if(r.fs)h='<span style="font-size:'+r.fs+'px">'+h+'</span>';
-  if(r.d){const a=esc(r.d).replace(/"/g,'&quot;');h='<span class="dd" data-d="'+a+'" title="'+a+'">'+h+'</span>'}
+  if(r.d){const q=s=>esc(s).replace(/"/g,'&quot;'),a=q(r.d),tt=q(dOut(r)),c='dd'+(isLk(r.d)?' lk'+(isLkOk(r.d)?' ok':''):'');h='<span class="'+c+'" data-d="'+a+'" title="'+tt+'">'+h+'</span>'}
   return h}).join('')}
 function domRuns(el){const out=[];
   const def=el.isConnected?parseFloat(getComputedStyle(el).fontSize):NaN;
@@ -268,7 +310,7 @@ function domRuns(el){const out=[];
 /* ---------- export / import ---------- */
 let tblN=0;
 const deco=(r,force)=>[r.u?'underline':'',(force||r.st)?'line-through':''].filter(Boolean).join(' ');
-const runObj=r=>{const o={text:r.t};if(r.d)o.discription=r.d;if(r.b)o.font_weight='bold';if(r.i)o.font_style='italic';const d=deco(r);if(d)o.text_decoration=d;if(r.fs)o.font_size=String(r.fs);return o};
+const runObj=r=>{const o={text:r.t};if(dOut(r))o.discription=dOut(r);if(r.b)o.font_weight='bold';if(r.i)o.font_style='italic';const d=deco(r);if(d)o.text_decoration=d;if(r.fs)o.font_size=String(r.fs);return o};
 const cellObj=(runs,al)=>{const o={type:'text'};if(al)o.align=al;o.content=runs.filter(r=>r.t).map(runObj);return o};
 function parasToBlocks(paras){const out=[];const nl=()=>out.push({type:'text',content:'\n'});
   paras.forEach((p,idx)=>{
@@ -277,7 +319,7 @@ function parasToBlocks(paras){const out=[];const nl=()=>out.push({type:'text',co
     else if(p.k==='sep')out.push({type:'line',content:'Σ'});
     else if(p.k==='table')out.push({type:'table',id:'table_'+(++tblN),headers:p.headers.map(c=>cellObj(c.runs,c.align||'left')),rows:p.rows.map(r=>r.map(c=>cellObj(c.runs)))});
     else if(p.k==='ul'||p.k==='ol')out.push({type:'list',ordered:p.k==='ol',items:(p.items||[]).map(it=>cellObj(it))});
-    else p.runs.forEach(r=>{if(!r.t)return;const o={type:'text',content:r.t},big=p.k==='evo'||p.k==='h';if(r.d)o.discription=r.d;
+    else p.runs.forEach(r=>{if(!r.t)return;const o={type:'text',content:r.t},big=p.k==='evo'||p.k==='h';if(dOut(r))o.discription=dOut(r);
       const d=(p.k==='cap'||p.k==='evo')?'line-through':deco(r);if(d)o.text_decoration=d;
       if(r.b||big)o.font_weight='bold';if(r.i)o.font_style='italic';if(r.fs)o.font_size=String(r.fs);else if(big)o.font_size='18';if(p.al)o.text_align=p.al;out.push(o)})});
   return out}
@@ -326,6 +368,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&
 const list=$('list');
 const KINDS=[['p','Abzas'],['h','Sarlavha (qalin 18)'],['evo','Evolution'],['cap','Izoh (chizilgan)'],['img','Rasm'],['sep','Σ chiziq'],['table','Jadval'],['ul','Ro\'yxat •'],['ol','Ro\'yxat 1.']];
 function nextImg(){let m=0;parts.forEach(p=>p.chapters.forEach(c=>c.sections.forEach(x=>x.paras.forEach(q=>{const r=/doc(\d+)\./.exec(q.img||'');if(r)m=Math.max(m,+r[1])}))));return'assets/images/doc/doc'+(m+1)+'.png'}
+function lkStat(){let n=0,ok=0;S().paras.forEach(p=>(p.runs||[]).forEach(r=>{if(isLk(r.d)){n++;if(isLkOk(r.d))ok++}}));return[n,ok]}
 function render(){fix();
   $('partSel').innerHTML=parts.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.part)} ${esc(p.subtitle)}</option>`).join('');
   $('partSel').value=cur;$('fPart').value=P().part;$('fSub').value=P().subtitle;
@@ -334,7 +377,10 @@ function render(){fix();
   $('secSel').innerHTML=CH().sections.map((x,i)=>`<option value="${i}">Section ${i+1} · ${esc(x.title??nm)}</option>`).join('');$('secSel').value=cs;
   [['fVol',CH().volume,nm],['fChap',CH().chapter,ap],['fSecT',S().title,nm],['fSecS',S().subtitle,ap]].forEach(([id,v,ph])=>{$(id).value=v??'';$(id).placeholder=ph||'(bo\'sh)'});
   list.innerHTML='';S().paras.forEach((p,i)=>list.appendChild(card(p,i)));
-  $('cnt').textContent=S().paras.length+' ta element · '+P().chapters.length+' chapter, '+CH().sections.length+' section';save();if(jsMode){folded.clear();buildJs();renderJs()}}
+  const[ln,lo]=lkStat();
+  $('cnt').textContent=S().paras.length+' ta element · '+P().chapters.length+' chapter, '+CH().sections.length+' section'+(ln?' · 🔗 '+ln+' havola ('+lo+' ✓)':'');
+  $('bLkNext').textContent='🔗 Keyingi havola'+(ln?' ('+ln+')':'');
+  save();if(jsMode){folded.clear();buildJs();renderJs()}}
 const NOTEXT=['img','sep','table','ul','ol'];
 const defHead=()=>({runs:[{t:'Sarlavha',b:false,i:false,u:false}],align:'left'});
 function focusEl(el){if(!el)return;el.focus();if(el.isContentEditable){const r=document.createRange();r.selectNodeContents(el);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r)}}
@@ -387,6 +433,68 @@ function listBody(p,i){
       else if(e.key==='Backspace'&&k>0&&atStart(li)){e.preventDefault();snap();p.items[k-1]=joinRuns(p.items[k-1],p.items[k]);p.items.splice(k,1);render();focusEl(nth(k-1))}};
     L.appendChild(li)});
   return L}
+
+/* ---------- ichki havolalar (Internal Link) boshqaruvi ---------- */
+const fire=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
+const unwrap=el=>{while(el.firstChild)el.parentNode.insertBefore(el.firstChild,el);el.remove()};
+/* havolani oldingi matnga biriktirish: izoh oldingi so'zga ko'chadi */
+function attachPrev(s,body,i){
+  const dd=s.getAttribute('data-d');
+  const prevIn=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;while(n=w.nextNode())nodes.push(n);
+    let k=nodes.length;if(root===body){const first=nodes.findIndex(x=>s.contains(x));k=first<0?nodes.length:first}
+    for(let j=k-1;j>=0;j--){const t=nodes[j];if(!t.data.trim())continue;if(t.parentElement.closest('span.lk'))continue;return t}return null};
+  let tn=prevIn(body),host=body;
+  if(!tn){for(let q=i-1;q>=0&&!tn;q--){const b=list.children[q].querySelector('.txt');if(b){tn=prevIn(b);host=b}}}
+  if(!tn){msg('Oldingi matn topilmadi');return false}
+  const m=/(\S+)(\s*)$/.exec(tn.data);if(!m){msg('Oldingi matn topilmadi');return false}
+  snap();
+  const r=document.createRange();r.setStart(tn,m.index);r.setEnd(tn,m.index+m[1].length);
+  const sp=document.createElement('span');sp.className='dd lk';sp.setAttribute('data-d',dd.replace(/^🔗✓?/,LK));sp.title=parseLk(dd).text;r.surroundContents(sp);
+  sp.querySelectorAll('span[data-d]').forEach(unwrap);
+  unwrap(s);fire(body);if(host!==body)fire(host);render();
+  const t=[...list.querySelectorAll('span.lk')].find(x=>x.textContent===sp.textContent);if(t)flashEl(t);
+  msg('✓ Oldingi matnga biriktirildi');return true}
+function flashEl(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function lkStrip(d,body,i){
+  const sp=[...body.querySelectorAll('span.lk')];if(!sp.length)return;d.classList.add('has-lk');
+  const w=document.createElement('div');w.className='lks';
+  sp.forEach(s=>{const L=parseLk(s.getAttribute('data-d')),ok=L.ok,key=pvKey(L.meta),row=document.createElement('div');row.className='lkr'+(ok?' ok':'');
+    const open0=!!L.meta&&pvIsOpen(key);
+    row.innerHTML='<span>🔗</span><span class="lkt" title="Matnga o\'tish"></span><span class="lkm"></span><span class="sp"></span>'+
+      (L.meta?'<button data-x="pv" title="Havola joyi va u olib boradigan joyni PDFdan kichik oynada ko\'rsatish (asosiy PDF o\'zgarmaydi)">'+(open0?'🙈 Yopish':'👁 PDFda ko\'rish')+'</button>':'')+
+      '<button data-x="ok" title="Havolani shu matnda qoldirish (belgilangan deb belgilash)">'+(ok?'↺ Qaytarish':'✓ Qoldirish')+'</button>'+
+      '<button data-x="prev" title="Izohni oldingi matn (so\'z)ga ko\'chirish">⤴ Oldingiga biriktirish</button>'+
+      '<button data-x="rm" title="Havola izohini olib tashlash, matn qoladi">✕ Havolasiz</button>'+
+      '<button data-x="del" class="danger" title="Havolali matnning o\'zini ham o\'chirish">🗑 Matn bilan</button>'+
+      '<textarea class="lke" rows="2" spellcheck="false"></textarea>';
+    row.querySelector('.lkt').textContent='«'+s.textContent.trim()+'»';
+    row.querySelector('.lkm').textContent=L.meta?'PDF '+L.meta.sp+'-bet → '+L.meta.tp+'-bet':'';
+    row.querySelector('.lkt').onclick=()=>flashEl(s);
+    const ta=row.querySelector('textarea');ta.value=L.text;ta.placeholder="Manzildagi matn topilmadi — izohni shu yerga qo'lda yozing";
+    let sn=false;ta.onfocus=()=>{sn=false};
+    ta.oninput=()=>{if(!sn){snap();sn=true}const c=parseLk(s.getAttribute('data-d')),t=ta.value.replace(/\s*[\r\n]+\s*/g,' ');
+      s.setAttribute('data-d',mkLk(t,c.meta,c.ok));s.title=t;fire(body)};
+    row.onclick=e=>{const bt=e.target,x=bt.dataset&&bt.dataset.x;if(!['pv','ok','prev','rm','del'].includes(x))return;
+      if(x==='pv'){const ex=row.querySelector(':scope>.pv');
+        if(ex){ex.remove();pvOv[key]=false;bt.textContent='👁 PDFda ko\'rish'}else{pvOv[key]=true;buildPv(row,s,body);bt.textContent='🙈 Yopish'}return}
+      if(x==='prev'){attachPrev(s,body,i);return}
+      snap();
+      if(x==='ok'){const v=s.getAttribute('data-d');s.setAttribute('data-d',ok?v.replace(/^🔗✓/,LK):v.replace(/^🔗/,LK+'✓'))}
+      else if(x==='rm')unwrap(s);
+      else if(x==='del')s.remove();
+      fire(body);render()};
+    w.appendChild(row);
+    if(open0)buildPv(row,s,body)});
+  d.appendChild(w)}
+let lkPos=-1;
+$('bLkNext').onclick=()=>{const els=[...list.querySelectorAll('span.lk')];if(!els.length)return msg('Bu section\'da ichki havola yo\'q');
+  lkPos=(lkPos+1)%els.length;flashEl(els[lkPos])};
+$('bLkClean').onclick=()=>{const[n]=lkStat();if(!n)return msg('Bu section\'da ichki havola yo\'q');
+  if(!confirm(n+" ta ichki havola izohi olib tashlansinmi? Matn qoladi. (↶ Ortga bilan qaytarish mumkin)"))return;
+  snap();S().paras.forEach(p=>{if(p.runs)p.runs=norm(p.runs.map(r=>isLk(r.d)?{...r,d:''}:r));
+    (p.items||[]).forEach((it,k)=>p.items[k]=norm(it.map(r=>isLk(r.d)?{...r,d:''}:r)))});
+  render();msg('✓ '+n+' ta havola olib tashlandi')};
+
 function card(p,i){
   const d=document.createElement('div');d.className='pc k-'+p.k+(p.al?' al-'+p.al:'');
   const txtK=!NOTEXT.includes(p.k),alLbl=p.al==='center'?'▭ Markaz':p.al==='right'?"⯈ O'ng":'⯇ Chap';
@@ -403,6 +511,7 @@ function card(p,i){
       if(e.key==='Enter'){e.preventDefault();splitPara(i,body)}
       else if(e.key==='Backspace'&&i>0&&!NOTEXT.includes(S().paras[i-1].k)&&atStart(body)){e.preventDefault();mergeUp(i)}}}
   d.appendChild(body);
+  if(body.classList.contains('txt'))lkStrip(d,body,i);
   d.querySelector('select').onchange=e=>{snap();convertKind(p,e.target.value);render()};
   d.querySelector('.ph').onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;const ps=S().paras;snap();
     if(a==='up'&&i>0){[ps[i-1],ps[i]]=[ps[i],ps[i-1]];render()}
@@ -462,7 +571,7 @@ $('bDelPart').onclick=()=>{if(parts.length<2)return alert("Kamida bitta bob qoli
   if(!confirm('Bu bob o\'chirilsinmi? (Ortga tugmasi bilan qaytarish mumkin)'))return;snap();parts.splice(cur,1);cur=Math.max(0,cur-1);cc=0;cs=0;render()};
 
 /* ---------- PDF: extraction ---------- */
-let pdf=null,pageNo=1,scale=1.4,vp=null,renderId=0,lastRect=null,fontCache={};
+let pdf=null,pageNo=1,scale=1.4,vp=null,renderId=0,lastRect=null,fontCache={},lkCache={},tcCache={};
 const fontKey=n=>String(n||'').replace(/^[A-Z]{6}\+/,'');
 let fontOvr={};try{fontOvr=JSON.parse(localStorage.getItem('pdf-kitob-fonts')||'{}')}catch(e){}
 const IT_WORD=/italic|oblique|slanted|kursiv|cursive|(bold|light|medium|semibold|black|regular|book|roman|demi|heavy)(it|ital|obl|i)$/i;
@@ -478,12 +587,123 @@ function fontInfo(page,n){if(fontCache[n])return fontCache[n];let r={b:false,i:f
   return fontCache[n]=r}
 /* matritsa orqali qiyshaytirilgan (soxta italic) matn */
 const skewed=tr=>{const a=Math.abs(tr[0]),d=Math.abs(tr[3]);if(!d||Math.abs(tr[1])>a*.05)return false;const k=Math.abs(tr[2]/tr[3]);return k>.08&&k<.7};
+
+/* --- ichki havolalar: manzil sahifasidagi matnni to'liq olish --- */
+async function loadTC(tp){let tc=tcCache[tp];if(tc)return tc;const pg=await pdf.getPage(tp);
+  return tcCache[tp]={H:pg.view[3],view:pg.view,it:(await pg.getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||i.height||10}))}}
+/* manzil nuqtasidan pastga qarab qatorlar ro'yxati (maks. 40) */
+async function tgtExtract(tp,ty){try{const tc=await loadTC(tp),top=ty==null?tc.H:ty;
+  const c=tc.it.filter(i=>i.y<=top+4).sort((a,b)=>b.y-a.y||a.x-b.x),G=[];let L=null;
+  for(const i of c){if(L&&L.y-i.y<=Math.max(3,i.h*.6))L.it.push(i);else{if(G.length>=40)break;L={y:i.y,it:[i]};G.push(L)}}
+  const lines=G.map(L=>{L.it.sort((a,b)=>a.x-b.x);let s='',pe=null;
+    for(const t of L.it){if(pe!==null&&t.x-pe>t.h*.18&&!/\s$/.test(s)&&!/^\s/.test(t.s))s+=' ';s+=t.s;pe=t.x+t.w}
+    const big=L.it.reduce((a,b)=>b.s.length>a.s.length?b:a);
+    return{t:s.replace(/\s+/g,' ').trim(),y:big.y,h:big.h,x0:Math.min(...L.it.map(t=>t.x)),x1:Math.max(...L.it.map(t=>t.x+t.w))}}).filter(l=>l.t);
+  return{lines,auto:autoN(lines)}}catch(e){return{lines:[],auto:0}}}
+/* avtomatik: bir abzas (izoh) tugaguncha */
+function autoN(ls){if(!ls.length)return 0;const g=[];for(let k=1;k<ls.length;k++){const d=ls[k-1].y-ls[k].y;if(d>0)g.push(d)}
+  g.sort((a,b)=>a-b);const pitch=g.length?g[Math.floor(g.length*.3)]:ls[0].h*1.3;let n=1,tot=ls[0].t.length;
+  for(let k=1;k<ls.length&&k<14;k++){const d=ls[k-1].y-ls[k].y;
+    if(d>pitch*1.45||Math.abs(ls[k].h-ls[0].h)>ls[0].h*.35||/^\d{1,3}[.)]\s/.test(ls[k].t)||tot>450)break;
+    tot+=ls[k].t.length;n=k+1}
+  return n}
+function tgtBuild(lines,n){n=Math.max(0,Math.min(n,lines.length));const ls=lines.slice(0,n);
+  const text=ls.reduce((a,l)=>!a?l.t:(/\p{L}-$/u.test(a)&&/^\p{Ll}/u.test(l.t))?a.slice(0,-1)+l.t:a+' '+l.t,'');
+  return{text,n,box:ls.length?{x0:Math.min(...ls.map(l=>l.x0)),x1:Math.max(...ls.map(l=>l.x1)),y1:ls[0].y+ls[0].h,y0:ls[ls.length-1].y-ls[ls.length-1].h*.3}:null}}
+/* izoh boshidagi izoh raqamini olib tashlash: havola «12» bo'lsa, manzil «12 Smith…» → «Smith…» */
+function stripNum(txt,src){src=(src||'').trim();if(!txt||!/^[\[(]?\d{1,4}[\])]?$/.test(src))return txt;
+  const n=src.replace(/\D/g,''),m=new RegExp('^[\\[(]?'+n+'[\\])]?[.:]?\\s+').exec(txt);return m?txt.slice(m[0].length):txt}
+async function pageLinks(page){const ck=page.pageNumber;if(lkCache[ck])return lkCache[ck];
+  const out=[];let an=[];try{an=await page.getAnnotations()}catch(e){}
+  const H=page.view[3],r1=v=>Math.round(v*10)/10;
+  for(const a of an){if(a.subtype!=='Link'||!a.rect||a.url||a.unsafeUrl||!a.dest)continue;
+    try{let d=a.dest;if(typeof d==='string')d=await pdf.getDestination(d);if(!Array.isArray(d))continue;
+      const r=d[0],pi=typeof r==='number'?r:await pdf.getPageIndex(r),tp=pi+1,m=d[1]&&d[1].name;
+      let top=null;if(m==='XYZ')top=d[3];else if(m==='FitH'||m==='FitBH')top=d[2];else if(m==='FitR')top=d[4];
+      if(typeof top!=='number')top=null;
+      const[x0,y0,x1,y1]=a.rect,lx0=Math.min(x0,x1),lx1=Math.max(x0,x1),ly0=Math.min(y0,y1),ly1=Math.max(y0,y1);
+      const ex=await tgtExtract(tp,top),bd=tgtBuild(ex.lines,ex.auto);
+      out.push({x0:lx0,x1:lx1,y0:ly0,y1:ly1,tp,sp:ck,txt:bd.text,
+        ypct:Math.max(0,Math.min(100,Math.round((1-((ly0+ly1)/2)/H)*100))),
+        meta:{sp:ck,tp,x0:r1(lx0),y0:r1(ly0),x1:r1(lx1),y1:r1(ly1),ty:top==null?null:r1(top),n:0}})}catch(e){}}
+  return lkCache[ck]=out}
+
 async function pageItems(page){try{await page.getOperatorList()}catch(e){}
-  const tc=await page.getTextContent(),out=[];
+  const tc=await page.getTextContent(),out=[],L=$('cLink').checked?await pageLinks(page):[],src=new Map();
   for(const it of tc.items){if(it.str===undefined)continue;const f=fontInfo(page,it.fontName),ov=fontOvr[f.name];
-    out.push({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width,h:Math.abs(it.transform[3])||it.height||10,
+    const x=it.transform[4],y=it.transform[5],w=it.width,h=Math.abs(it.transform[3])||it.height||10;
+    let lk=null;if(L.length&&it.str.trim()){const cx=x+w/2,cy=y+h*.3;lk=L.find(l=>cx>=l.x0&&cx<=l.x1&&cy>=l.y0&&cy<=l.y1)||null;
+      if(lk)src.set(lk,(src.get(lk)||'')+it.str)}
+    out.push({s:it.str,x,y,w,h,lk,ld:'',
       b:ov?ov.b:f.b,i:ov?ov.i:(f.i||skewed(it.transform)),fn:f.name})}
+  out.forEach(t=>{if(t.lk)t.ld=mkLk(stripNum(t.lk.txt,src.get(t.lk)),t.lk.meta,false)});
   return out}
+
+/* ---------- havola ko'rinishi: PDFdan kichik kesim (asosiy PDFga tegmaydi) ---------- */
+let pvBig=false,pvAll=false;try{pvBig=localStorage.getItem('pdf-kitob-pvbig')==='1';pvAll=localStorage.getItem('pdf-kitob-pvall')==='1'}catch(e){}
+const pvOv={};
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pvKey=m=>m?(m.x0!==undefined?m.sp+':'+m.tp+':'+m.x0+':'+m.y0:'o'+m.sp+':'+m.tp+':'+m.ypct):'';
+const pvIsOpen=k=>k in pvOv?pvOv[k]:pvAll;
+let pvQ=Promise.resolve();const pvQueue=f=>{pvQ=pvQ.then(f).catch(()=>{})};
+const pvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pvIO.unobserve(e.target);if(e.target._draw)e.target._draw()}}),{rootMargin:'250px'});
+/* eski formatdagi (rect yo'q) havolalar uchun aniq joyni topish */
+async function resolveMeta(m){if(!m||!pdf)return m;if(m.x0!==undefined)return m;
+  try{const ls=(await pageLinks(await pdf.getPage(m.sp))).filter(l=>l.tp===m.tp);if(!ls.length)return null;
+    ls.sort((a,b)=>Math.abs(a.ypct-m.ypct)-Math.abs(b.ypct-m.ypct));return{...ls[0].meta,n:m.n||0}}catch(e){return null}}
+async function cropRender(cv,pn,box,marks,wCss){if(!cv.isConnected)return;
+  const page=await pdf.getPage(pn),vp=page.getViewport({scale:wCss/(box.x1-box.x0)});
+  const[ax,ay]=vp.convertToViewportPoint(box.x0,box.y1),[bx,by]=vp.convertToViewportPoint(box.x1,box.y0);
+  const cx=Math.min(ax,bx),cy=Math.min(ay,by),cw=Math.abs(bx-ax),ch=Math.abs(by-ay),os=Math.max(window.devicePixelRatio||1,1.5);
+  cv.width=Math.ceil(cw*os);cv.height=Math.ceil(ch*os);cv.style.width=Math.round(cw)+'px';
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:ctx,viewport:vp,transform:[os,0,0,os,-cx*os,-cy*os]}).promise;
+  marks.forEach(m=>{const[px,py]=vp.convertToViewportPoint(m.x0,m.y1),[qx,qy]=vp.convertToViewportPoint(m.x1,m.y0);
+    const x=(Math.min(px,qx)-cx)*os,y=(Math.min(py,qy)-cy)*os,w=Math.abs(qx-px)*os,h=Math.abs(qy-py)*os;
+    ctx.fillStyle=m.fill;ctx.fillRect(x,y,w,h);if(m.stroke){ctx.strokeStyle=m.stroke;ctx.lineWidth=1.5*os;ctx.strokeRect(x,y,w,h)}})}
+/* izohga olinadigan qatorlar sonini o'zgartirish (delta: +1 / -1, 0 = avto) */
+async function stepLines(s,body,delta){if(!pdf)return msg('Avval PDF oching');
+  const L=parseLk(s.getAttribute('data-d')),m=await resolveMeta(L.meta);if(!m)return msg('PDF joyi aniqlanmadi');
+  const ex=await tgtExtract(m.tp,m.ty);if(!ex.lines.length)return msg('Manzilda matn topilmadi');
+  const cur=(L.meta&&L.meta.n)||ex.auto,n=delta===0?0:cl(cur+delta,1,ex.lines.length),bd=tgtBuild(ex.lines,n||ex.auto);
+  snap();s.setAttribute('data-d',mkLk(stripNum(bd.text,s.textContent.trim()),{...m,n},L.ok));fire(body);render()}
+async function drawPv(box,s,body){if(!box.isConnected)return;
+  if(!pdf){box.innerHTML='<div class="pvl">Ko\'rish uchun avval PDF faylni oching (📄 PDF ochish).</div>';return}
+  const L=parseLk(s.getAttribute('data-d')),m=await resolveMeta(L.meta);
+  if(!m||m.sp>pdf.numPages||m.tp>pdf.numPages){box.innerHTML='<div class="pvl">Bu havolaning PDFdagi joyi aniqlanmadi (boshqa PDF ochiq bo\'lishi mumkin).</div>';return}
+  const W=pvBig?600:340,sv=(await pdf.getPage(m.sp)).view,tv=(await pdf.getPage(m.tp)).view;
+  const ex=await tgtExtract(m.tp,m.ty),n=(L.meta&&L.meta.n)||ex.auto,bd=tgtBuild(ex.lines,n);
+  if(!box.isConnected)return;
+  /* 1: havola turgan joy */
+  const bw=Math.min(sv[2]-sv[0],Math.max(360,m.x1-m.x0+60)),bh=Math.min(sv[3]-sv[1],120),
+    ax=cl((m.x0+m.x1)/2-bw/2,sv[0],sv[2]-bw),ay=cl((m.y0+m.y1)/2-bh/2,sv[1],sv[3]-bh);
+  const boxA={x0:ax,x1:ax+bw,y0:ay,y1:ay+bh},mkA=[{x0:m.x0-1,x1:m.x1+1,y0:m.y0-1,y1:m.y1+1,fill:'rgba(255,160,0,.32)',stroke:'#e08a00'}];
+  /* 2: havola olib boradigan joy */
+  const tw=Math.min(tv[2]-tv[0],Math.max(360,bd.box?bd.box.x1-bd.box.x0+60:0)),
+    top=m.ty!=null?Math.min(tv[3],m.ty+28):tv[3],
+    bot0=bd.box?bd.box.y0-48:top-130,bot=cl(Math.min(bot0,top-90),tv[1],top-40),
+    bx=cl(bd.box?bd.box.x0-24:tv[0]+20,tv[0],tv[2]-tw);
+  const boxB={x0:bx,x1:bx+tw,y0:bot,y1:top},mkB=[];
+  if(bd.box)mkB.push({...bd.box,fill:'rgba(27,127,75,.22)',stroke:'#1b7f4b'});
+  if(m.ty!=null)mkB.push({x0:bx,x1:bx+tw,y0:m.ty-.7,y1:m.ty+.7,fill:'rgba(31,95,214,.95)'});
+  box.innerHTML='';
+  const lg=document.createElement('div');lg.className='pvl pvlg';
+  lg.innerHTML='<span><i class="sw" style="background:#e08a00"></i>havola joyi</span><span><i class="sw" style="background:#1b7f4b"></i>izohga olingan matn</span><span><i class="sw" style="background:#1f5fd6"></i>manzil chizig\'i</span><button data-z>'+(pvBig?'⤡ Kichraytirish':'⤢ Kattalashtirish')+'</button>';
+  lg.querySelector('[data-z]').onclick=()=>{pvBig=!pvBig;try{localStorage.setItem('pdf-kitob-pvbig',pvBig?'1':'0')}catch(e){}render()};
+  const mk=(cap)=>{const c=document.createElement('div');c.className='pvc';const h=document.createElement('div');h.className='cap';h.innerHTML=cap;
+    const cv=document.createElement('canvas');c.append(h,cv);return{c,h,cv}};
+  const A=mk('<span>① Havola joyi — PDF '+m.sp+'-bet</span>'),
+    B=mk('<span>② Olib boradi — PDF '+m.tp+'-bet</span><span class="pvl">'+(bd.n?'izohga olingan: '+bd.n+' qator':'matn topilmadi')+'</span>'+
+      '<button data-c="-" title="Oxirgi qatorni izohdan olib tashlash">− Qator</button><button data-c="+" title="Keyingi qatorni ham izohga qo\'shish">＋ Keyingi qator</button><button data-c="0" title="Avtomatik (abzas oxirigacha) qayta olish — qo\'lda yozganingiz almashadi">↻ Avto</button>');
+  B.h.querySelectorAll('button').forEach(b=>b.onclick=()=>stepLines(s,body,b.dataset.c==='+'?1:b.dataset.c==='-'?-1:0));
+  box.append(lg,A.c,B.c);
+  pvQueue(()=>cropRender(A.cv,m.sp,boxA,mkA,W));pvQueue(()=>cropRender(B.cv,m.tp,boxB,mkB,W))}
+function buildPv(row,s,body){const pv=document.createElement('div');pv.className='pv';pv.innerHTML='<div class="pvl">Yuklanmoqda…</div>';
+  row.appendChild(pv);pv._draw=()=>drawPv(pv,s,body);pvIO.observe(pv);return pv}
+function pvLbl(){$('bPv').textContent=pvAll?'🙈 Ko\'rinishlarni yopish':'👁 Havolalarni PDFda ko\'rsatish'}
+$('bPv').onclick=()=>{pvAll=!pvAll;for(const k in pvOv)delete pvOv[k];try{localStorage.setItem('pdf-kitob-pvall',pvAll?'1':'0')}catch(e){}pvLbl();render()};
+pvLbl();
+
 function buildParas(items,H,hf){
   const fmt=$('cFmt').checked,lines=[];let L=null;
   for(const t of items){if(!t.s.trim()&&!L)continue;
@@ -497,7 +717,7 @@ function buildParas(items,H,hf){
       const gapMin=chg?-t.h*.08:t.h*.18;
       const glue=chg&&(/^[,.;:!?)\]}»”’'\"\-–—\/]/.test(s.trimStart())||/[(\[{«“‘\-–—\/]$/.test(last));
       if(pe!==null&&t.x-pe>gapMin&&!/^\s/.test(s)&&!/\s$/.test(last)&&!glue)s=' '+s;
-      runs.push({t:s,b:sp&&lr?lr.b:nb,i:sp&&lr?lr.i:ni,u:false});pe=t.x+t.w;last=s}
+      runs.push({t:s,b:sp&&lr?lr.b:nb,i:sp&&lr?lr.i:ni,u:false,d:t.ld||''});pe=t.x+t.w;last=s}
     const nr=norm(runs),txt=nr.map(r=>r.t).join('').trim();if(!txt)continue;
     if(hf&&(L.y<H*.06||L.y>H*.94||/^\d{1,4}$/.test(txt)))continue;
     const real=L.it.filter(t=>t.s.trim());
@@ -516,17 +736,18 @@ function appendParas(np){if(!np.length)return;snap();const ps=S().paras,last=ps[
   if($('cMerge').checked&&last&&last.k==='p'&&last.runs.length&&first.runs.length&&!/[.!?:"”’)]$/.test(plain(last).trimEnd())&&/^\p{Ll}/u.test(plain(first))){
     last.runs=joinRuns(last.runs,first.runs);np.shift()}
   ps.push(...np);render();if(list.lastElementChild)list.lastElementChild.scrollIntoView({block:'nearest'})}
+const countLk=ps=>ps.reduce((a,p)=>a+p.runs.filter(r=>isLk(r.d)).length,0);
 async function addRegion(r){if(!pdf||!vp)return;const page=await pdf.getPage(pageNo);
   const [a,b]=vp.convertToPdfPoint(r.x0,r.y0),[c,d]=vp.convertToPdfPoint(r.x1,r.y1);
   const x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d);
   const its=(await pageItems(page)).filter(t=>{const cx=t.x+t.w/2,cy=t.y+t.h/2;return cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1});
-  const ps=buildParas(its,page.view[3],false);appendParas(ps);msg(ps.length+' abzas qo\'shildi')}
-async function addPages(a,b){if(!pdf)return;a=Math.max(1,a||pageNo);b=Math.min(pdf.numPages,b||a);let n=0;
+  const ps=buildParas(its,page.view[3],false),n=countLk(ps);appendParas(ps);msg(ps.length+' abzas qo\'shildi'+(n?' · 🔗 '+n+' havola':''))}
+async function addPages(a,b){if(!pdf)return;a=Math.max(1,a||pageNo);b=Math.min(pdf.numPages,b||a);let n=0,nl=0;
   for(let i=a;i<=b;i++){msg('Sahifa '+i+'/'+b+'...');const page=await pdf.getPage(i);
-    const ps=buildParas(await pageItems(page),page.view[3],$('cHF').checked);n+=ps.length;appendParas(ps)}
-  msg(n+' abzas qo\'shildi ('+a+'–'+b+')')}
+    const ps=buildParas(await pageItems(page),page.view[3],$('cHF').checked);n+=ps.length;nl+=countLk(ps);appendParas(ps)}
+  msg(n+' abzas qo\'shildi ('+a+'–'+b+')'+(nl?' · 🔗 '+nl+' havola':''))}
 
-/* ---------- PDF: viewer ---------- */
+/* ---------- PDF: viewer (o'zgarishsiz) ---------- */
 let rtask=null;
 async function showPage(){if(!pdf)return;const id=++renderId;
   $('pNo').value=pageNo;$('pTot').textContent='/ '+pdf.numPages;
@@ -552,7 +773,7 @@ async function fitWidth(){if(!pdf)return;const page=await pdf.getPage(pageNo);
   setScale(($('view').clientWidth-8)/page.getViewport({scale:1}).width)}
 $('bPdf').onclick=()=>$('fPdf').click();
 $('fPdf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;fontCache={};pageNo=1;
+  try{pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;fontCache={};lkCache={};tcCache={};pageNo=1;
     $('rA').value=1;$('rB').value=pdf.numPages;showPage();msg('✓ PDF: '+pdf.numPages+' sahifa')}
   catch(err){alert("PDF ochilmadi: "+err.message)}};
 $('pPrev').onclick=()=>go(pageNo-1);$('pNext').onclick=()=>go(pageNo+1);
@@ -610,17 +831,17 @@ function openDesc(){const r=selSave;if(!r)return msg('Avval so\'zni belgilang');
   const root=edOf(r.commonAncestorContainer);if(!root||!root.isConnected)return msg('Avval so\'zni belgilang');
   const ex=ddFind(r);if(!ex&&r.collapsed)return msg('Avval so\'zni belgilang');
   ddCtx={r:r.cloneRange(),root,ex};$('fab').hidden=true;
-  $('dSel').textContent=ex?ex.textContent:r.toString();$('dTxt').value=ex?ex.getAttribute('data-d'):'';
+  $('dSel').textContent=ex?ex.textContent:r.toString();$('dTxt').value=ex?parseLk(ex.getAttribute('data-d')).text:'';
   $('dRm').hidden=!ex;$('ddlg').showModal();$('dTxt').focus()}
 const oneLine=s=>s.replace(/(\p{L})-\s*[\r\n]+\s*(\p{Ll})/gu,'$1$2').replace(/\s*[\r\n]+\s*/g,' ').replace(/[ \t]{2,}/g,' ').trim();
 $('dTxt').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,oneLine(e.clipboardData.getData('text/plain')||''))});
 function saveDesc(v){const{r,root,ex}=ddCtx;v=oneLine(v);$('ddlg').close();snap();
-  if(ex){if(v){ex.setAttribute('data-d',v);ex.title=v}else ddUnwrap(ex)}
+  if(ex){if(v){const old=ex.getAttribute('data-d'),L=parseLk(old);ex.setAttribute('data-d',isLk(old)?mkLk(v,L.meta,L.ok):v);ex.title=v}else ddUnwrap(ex)}
   else if(v){root.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
     document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'6');
     root.querySelectorAll('font[size="6"]').forEach(f=>{const sp=document.createElement('span');sp.className='dd';sp.setAttribute('data-d',v);sp.title=v;
       while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp);sp.querySelectorAll('span[data-d]').forEach(ddUnwrap)})}
-  root.dispatchEvent(new Event('input',{bubbles:true}));saveSoon();ddCtx=null}
+  root.dispatchEvent(new Event('input',{bubbles:true}));saveSoon();ddCtx=null;render()}
 $('bDesc').onmousedown=e=>e.preventDefault();$('bDesc').onclick=openDesc;
 $('fab').onmousedown=e=>e.preventDefault();$('fab').onclick=openDesc;
 $('dSave').onclick=()=>saveDesc($('dTxt').value);
