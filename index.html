@@ -1031,6 +1031,16 @@ $('imgAskYes').onclick=async()=>{
   if(pt)await addCapturedRegion(pt)
 };
 $('imgAskNo').onclick=()=>{pendingImageRect=null;$('imgAsk').close()};
+$('imgAsk').addEventListener('cancel',e=>{
+  e.preventDefault();pendingImageRect=null;$('imgAsk').close()
+});
+$('imgAsk').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();$('imgAskYes').click()
+  }else if(e.key==='Escape'){
+    e.preventDefault();pendingImageRect=null;$('imgAsk').close()
+  }
+});
 $('bImgRegion').onclick=async()=>{if(!pdf)return msg('Avval PDF oching');if(!lastPts)return msg('Avval PDFda maydon belgilang');
   await addCapturedRegion(lastPts)};
 
