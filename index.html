@@ -38,6 +38,21 @@ body.dragging{cursor:col-resize;user-select:none}body.dragging #ov{pointer-event
 #edBar{position:sticky;top:var(--hh,60px);z-index:4;background:var(--pn);margin:-10px -10px 0;padding:8px 10px 4px;border-bottom:1px solid var(--ln);border-radius:8px 8px 0 0}
 #edBar .row{margin:4px 0}
 #jsonView{margin-top:8px;background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:6px 0;font:12.5px/1.55 Consolas,"Cascadia Mono",Menlo,monospace;overflow-x:auto}
+.toolHidden{display:none!important}
+.toolsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.toolsGrid section{border:1px solid var(--ln);border-radius:8px;padding:10px}
+.toolsGrid h3{margin:0 0 8px;font-size:14px}
+.toolsGrid label{display:flex;margin:7px 0;color:var(--ink)}
+@media(max-width:600px){.toolsGrid{grid-template-columns:1fr}}
+.hoverToolsWrap{position:fixed;right:8px;top:calc(var(--hh,60px) + 24px);z-index:20;height:44px;pointer-events:auto}
+.hoverToolsTab{width:38px;height:44px;padding:0;border-radius:8px 0 0 8px;background:var(--acc);color:#fff;border-color:var(--acc);font-size:18px;box-shadow:-2px 2px 8px rgba(0,0,0,.18)}
+.hoverToolsDrawer{position:absolute;right:38px;top:0;width:260px;max-height:calc(100vh - 180px);overflow-y:auto;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px;box-shadow:-4px 4px 16px rgba(0,0,0,.24);opacity:0;visibility:hidden;transform:translateX(12px);transition:.16s ease}
+.hoverToolsWrap:hover .hoverToolsDrawer,.hoverToolsWrap:focus-within .hoverToolsDrawer{opacity:1;visibility:visible;transform:translateX(0)}
+.hoverToolsDrawer .qg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.hoverToolsDrawer button{width:100%;min-height:34px;font-size:12.5px;padding:4px 6px}
+.hoverToolsDrawer h4{margin:2px 0 6px;font-size:13px;color:var(--mut)}
+#edPane{position:relative}
+@media(max-width:900px){.hoverToolsWrap{position:fixed;right:8px;top:50%;transform:translateY(-50%)}.hoverToolsDrawer{width:min(280px,calc(100vw - 56px))}}
 .jl{display:flex;white-space:pre;min-width:max-content}.jl:hover{background:#2a2d2e}
 .ln{flex:0 0 56px;text-align:right;padding-right:10px;color:#858585;user-select:none}
 .fd{flex:0 0 18px;color:#c5c5c5;cursor:pointer;user-select:none;text-align:center}
@@ -162,6 +177,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     <button id="bJson">⬇ JSON</button><button id="bCopy">⧉ JSON nusxa</button>
     <button id="bDart">⬇ Dart</button><button id="bCopyDart">⧉ Dart nusxa</button>
     <button id="bImgs" title="Kitobdagi barcha saqlangan rasmlarni (doc1.png, doc2.png …) ZIP qilib yuklab olish">🖼 Rasmlar ⬇ ZIP</button>
+    <button id="bTools" class="pri" title="PDF va muharrir uskunalari panelini moslash">⚙ Uskunalar</button>
     <span id="msg"></span>
   </div>
 </header>
@@ -177,12 +193,12 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
   </div>
   <div id="capBar" hidden><span id="capTxt">🖼 Rasm olish rejimi: PDFda kerakli joyni belgilang (aniqroq bo'lishi uchun avval kattalashtiring).</span><span class="sp"></span><button id="capCancel">✖ Bekor (Esc)</button></div>
   <div class="pdet">
-  <div class="row">
+  <div class="row pdfZoomTools">
     <button id="zOut" title="Kichraytirish (−)">−</button><span id="zLbl">140%</span><button id="zIn" title="Kattalashtirish (+)">＋</button><button id="zFit" title="Kenglikka moslash (0)">↔</button>
     <button id="bPage">Sahifani qo'sh</button>
     <button id="bFonts" title="Sahifadagi shriftlar: qalin/kursiv aniqlanishini ko'rish va to'g'rilash">🔠 Shriftlar</button>
   </div>
-  <div class="row">
+  <div class="row pdfExtractTools">
     <label>Oraliq <input type="number" id="rA" min="1" style="width:60px"> – <input type="number" id="rB" min="1" style="width:60px"></label>
     <button id="bRange">Oraliqni qo'shish</button>
     <button id="bRegion">Belgilanganini qo'sh</button>
@@ -191,7 +207,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     <label title="Eng katta tomonning maksimal o'lchami; rasm sifati saqlanadi">Rasm hajmi <select id="capMax"><option value="0">Asl o'lcham</option><option value="3200">3200 px</option><option value="2400" selected>2400 px</option><option value="1600">1600 px</option><option value="1200">1200 px</option></select></label>
     <label title="PNG: yo'qotmaydigan, WebP/JPEG: kichik hajmli">Format <select id="capFmt"><option value="webp" selected>WebP (kichik)</option><option value="jpeg">JPEG (eng kichik)</option><option value="png">PNG (sifat)</option></select></label>
   </div>
-  <div class="row">
+  <div class="row pdfOptionTools">
     <label><input type="checkbox" id="cAuto" checked> Belgilaganda avtomatik qo'shish</label>
     <label><input type="checkbox" id="cFmt" checked> Qalin/qiyani aniqlash</label>
     <label><input type="checkbox" id="cHF" checked> Sahifa raqami/sarlavhasini tashlash</label>
@@ -206,9 +222,6 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     <button class="edge r" id="eR" title="Keyingi sahifa (→)" disabled>›</button>
   </div>
   <div id="vsplit" role="separator" aria-orientation="horizontal" title="Suring: PDF oynasi balandligini o'zgartirish (ikki marta bosish — ekranga moslash)"></div>
-  <p class="hint pdet">PDF sahifasida sichqoncha bilan to'rtburchak chizing — ichidagi matn abzaslarga ajratilib, bold/italic bilan o'ng tomondagi muharrirga tushadi. Oraliq tugmasi butun sahifalarni birdan qo'shadi.<br>
-  <b>🖼 Rasm:</b> muharrirda «＋ Rasm» yoki rasm kartasidagi «🎯 PDFdan olish» ni bosing, so'ng PDFda kerakli joyni belgilang — u <code>docN.png</code> nomi bilan yuqori aniqlikda (sifat 2×–6×) saqlanadi. Aniqroq belgilash uchun PDFni kattalashtirishingiz mumkin. Rasmlarni kartadagi «⬇ Yuklab olish» yoki tepadagi «🖼 Rasmlar ⬇ ZIP» bilan yuklab oling.<br>
-  <b>Tugmalar:</b> <kbd>←</kbd>/<kbd>→</kbd> yoki <kbd>PageUp</kbd>/<kbd>PageDown</kbd> — sahifa, <kbd>Home</kbd>/<kbd>End</kbd> — birinchi/oxirgi, <kbd>+</kbd>/<kbd>−</kbd> — masshtab, <kbd>0</kbd> — kenglikka moslash. <kbd>Ctrl</kbd>+g'ildirak — masshtab. Panellar orasidagi ⋮ chiziqni sichqoncha bilan siljitib, PDF oynasini kengaytirish/toraytirish mumkin (ikki marta bosish — asl holat). Matn yozayotganda: <kbd>Alt</kbd>+<kbd>PageDown</kbd>/<kbd>PageUp</kbd> yoki <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd>.</p>
 </section>
 <div id="split" role="separator" aria-orientation="vertical" title="Sichqoncha bilan suring: PDF oynasini kengaytirish / toraytirish (ikki marta bosish — asl holat)"></div>
 
@@ -222,7 +235,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
       <span class="hint" id="cnt"></span>
       <button id="tgEd" class="tg" aria-expanded="true" title="Qo'shimcha sozlamalarni yig'ish / ochish" style="margin-left:auto">▾ Sozlamalar</button>
     </div>
-    <div class="row tb edTools">
+    <div class="row tb edTools edFormatTools">
       <button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline" title="Tagiga chizish (Ctrl+U)"><u>U</u></button><button data-cmd="strikeThrough" title="O'rtasiga chizish (Ctrl+Shift+X)"><s>S</s></button>
       <button id="removeFmt" data-cmd="removeFormat" title="Belgilangan matn formatini tozalash">Format tozalash</button>
       <span class="szg"><label>Razmer <input type="number" id="fsz" list="fszl" min="8" max="96" step="1" value="15" style="width:62px" title="Belgilangan matn razmeri (Enter — qo'llash)"></label>
@@ -240,9 +253,9 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
       <span class="hint">▾/▸ — yig'ish/yoyish. Qidirish: Ctrl+F</span>
     </div>
     <div class="edet">
-      <div class="row"><button id="bNewPart">＋ Bob</button><button id="bDelPart">🗑 Bob</button><button id="bClear" class="danger" title="Faqat joriy section ichidagi elementlarni o'chiradi">🧹 Section tozalash</button><button id="bClearAll" class="danger" title="Barcha bob, chapter, section va elementlarni o'chiradi">🗑 Butun kitobni tozalash</button><label>part <input type="text" id="fPart" style="width:130px" placeholder="Chapter One"></label><label>subtitle <input type="text" id="fSub" style="width:200px" placeholder="1. Maximize Minimal Potential"></label></div>
-      <div class="row" id="secRow"><button id="bNewCh" title="Joriy chapterdan keyin yangi chapter">＋ Chapter</button><button id="bDelCh" title="Joriy chapterni o'chirish">🗑</button><button id="bNewSec" title="Joriy section'dan keyin yangi section qo'shish">＋ Section</button><button id="bSecUp" title="Section'ni yuqoriga">↑</button><button id="bSecDn" title="Section'ni pastga">↓</button><button id="bDelSec" title="Joriy section'ni o'chirish">🗑</button></div>
-      <div class="row" id="metaRow">
+      <div class="row edPartTools"><button id="bNewPart">＋ Bob</button><button id="bDelPart">🗑 Bob</button><button id="bClear" class="danger" title="Faqat joriy section ichidagi elementlarni o'chiradi">🧹 Section tozalash</button><button id="bClearAll" class="danger" title="Barcha bob, chapter, section va elementlarni o'chiradi">🗑 Butun kitobni tozalash</button><label>part <input type="text" id="fPart" style="width:130px" placeholder="Chapter One"></label><label>subtitle <input type="text" id="fSub" style="width:200px" placeholder="1. Maximize Minimal Potential"></label></div>
+      <div class="row edSectionTools" id="secRow"><button id="bNewCh" title="Joriy chapterdan keyin yangi chapter">＋ Chapter</button><button id="bDelCh" title="Joriy chapterni o'chirish">🗑</button><button id="bNewSec" title="Joriy section'dan keyin yangi section qo'shish">＋ Section</button><button id="bSecUp" title="Section'ni yuqoriga">↑</button><button id="bSecDn" title="Section'ni pastga">↓</button><button id="bDelSec" title="Joriy section'ni o'chirish">🗑</button></div>
+      <div class="row edMetaTools" id="metaRow">
       <label>volume <input type="text" id="fVol" style="width:150px"></label>
       <label>chapter <input type="text" id="fChap" style="width:130px"></label>
       <label>section title <input type="text" id="fSecT" style="width:200px"></label>
@@ -250,10 +263,37 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
       <button id="bFillAll" class="pri" title="Barcha bob, chapter va section'larda bo'sh volume/chapter/title/subtitle maydonlarini to'ldiradi">✨ Hammasini to'ldirish</button>
       <span class="hint">Bo'sh qoldirsangiz part/subtitle'dan avtomatik olinadi (kulrang yozuv).</span>
     </div>
-      <div class="row tb edTools"><button data-add="p">＋ Abzas</button><button data-add="img" title="Yangi rasm: PDFda joyni belgilab olinadi">＋ Rasm</button><button data-add="sep">＋ Σ</button><button data-add="evo">＋ Evolution</button><button data-add="h">＋ Sarlavha</button><button data-add="table">▦ Jadval</button><button data-add="ul">• Ro'yxat</button><button data-add="ol">1. Ro'yxat</button></div>
+      <div class="row tb edTools edAddTools"><button data-add="p">＋ Abzas</button><button data-add="img" title="Yangi rasm: PDFda joyni belgilab olinadi">＋ Rasm</button><button data-add="sep">＋ Σ</button><button data-add="evo">＋ Evolution</button><button data-add="h">＋ Sarlavha</button><button data-add="table">▦ Jadval</button><button data-add="ul">• Ro'yxat</button><button data-add="ol">1. Ro'yxat</button></div>
     </div>
   </div>
-  <p class="hint edTools edet">Enter — abzasni kursor joyidan ikkiga bo'ladi. Abzas boshida Backspace — oldingisiga qo'shadi. Belgilangan matnga B / I / U / <s>S</s> (o'rtasiga chizish) va razmer (A− / A＋ yoki raqam + Enter) qo'llanadi. <b>Izoh:</b> so'zni belgilab 💬 Izoh tugmasini bosing — JSON'ga <code>discription</code> maydoni bilan tushadi; izohli so'zni <kbd>Ctrl</kbd>+bosib tahrirlash mumkin. <b>🔗 Ichki havola:</b> PDFdagi havolali matn to'q sariq rangda belgilanadi va abzas tagida «PDFning qaysi joyi → qaysi sahifa/matn» ko'rsatiladi. U yerdan havolani <b>qoldirish (✓)</b>, <b>olib tashlash</b>, <b>oldingi matnga biriktirish</b> yoki matni bilan o'chirish mumkin. <b>👁 PDFda ko'rish</b> — havola turgan joy (to'q sariq) va u olib boradigan joy (yashil — izohga olingan matn) kichik oynada chiqadi, asosiy PDF o'zgarmaydi; ＋ Keyingi qator / − Qator bilan izohga olinadigan matnni kengaytirish yoki qisqartirish, izoh matnini esa to'g'ridan-to'g'ri tahrirlash mumkin. Matn abzasidagi ⯇/▭/⯈ tugmasi matnni chap/markaz/o'ngga tekislaydi. Bobning "part/subtitle" nomidan volume, chapter, section title/subtitle avtomatik to'ldiriladi — xohlasangiz yuqoridagi maydonlarda o'zgartiring. Bir chapter ichida bir nechta section ochish mumkin (＋ Section).</p>
+  <div class="hoverToolsWrap" aria-label="Muharrir uskunalari">
+    <button class="hoverToolsTab" type="button" title="Muharrir uskunalari">⚙</button>
+    <div class="hoverToolsDrawer">
+      <h4>Tezkor uskunalar</h4>
+      <div class="qg">
+        <button data-q="bold"><b>B</b></button>
+        <button data-q="italic"><i>I</i></button>
+        <button data-q="underline"><u>U</u></button>
+        <button data-q="strikeThrough"><s>S</s></button>
+        <button data-q="bDesc">💬 Izoh</button>
+        <button data-q="bLkNext">🔗 Havola</button>
+        <button data-q="bPv">👁 PDFda ko'rish</button>
+        <button data-q="bClear">🧹 Tozalash</button>
+        <button data-q="add-p">＋ Abzas</button>
+        <button data-q="add-img">＋ Rasm</button>
+        <button data-q="add-table">▦ Jadval</button>
+        <button data-q="add-ul">• Ro'yxat</button>
+        <button data-q="bNewPart">＋ Bob</button>
+        <button data-q="bDelPart">🗑 Bob</button>
+        <button data-q="bNewCh">＋ Chapter</button>
+        <button data-q="bDelCh">🗑 Chapter</button>
+        <button data-q="bNewSec">＋ Section</button>
+        <button data-q="bDelSec">🗑 Section</button>
+        <button data-q="bFillAll">✨ Maydonlarni to'ldirish</button>
+        <button data-q="bClearAll">🗑 Butun kitob</button>
+      </div>
+    </div>
+  </div>
   <div id="list"></div>
   <div id="jsonView" hidden></div>
 </section>
@@ -267,6 +307,31 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
 <div class="row" style="justify-content:flex-end;margin-top:10px">
 <button class="danger" id="dRm">Izohni o'chirish</button><button id="dCancel">Bekor</button><button class="pri" id="dSave">Saqlash</button></div>
 <p class="hint">Ctrl+Enter — saqlash</p></dialog>
+<dialog id="toolsDlg">
+  <h3 style="margin:0 0 4px">Uskunalar panelini sozlash</h3>
+  <p class="hint" style="margin:0">Har bir panel uchun faqat kerakli boshqaruvlarni ko'rsating.</p>
+  <div class="toolsGrid">
+    <section>
+      <h3>📄 PDF paneli</h3>
+      <label><input type="checkbox" data-tool="pdfNav"> Sahifa navigatsiyasi</label>
+      <label><input type="checkbox" data-tool="pdfZoom"> Masshtab va PDF sozlamalari</label>
+      <label><input type="checkbox" data-tool="pdfExtract"> Sahifa / oraliq / maydon qo'shish</label>
+      <label><input type="checkbox" data-tool="pdfOptions"> Matn va rasm sozlamalari</label>
+    </section>
+    <section>
+      <h3>✎ Muharrir paneli</h3>
+      <label><input type="checkbox" data-tool="edFormat"> Formatlash va izoh havolalari</label>
+      <label><input type="checkbox" data-tool="edPart"> Bob boshqaruvi</label>
+      <label><input type="checkbox" data-tool="edSection"> Chapter va section boshqaruvi</label>
+      <label><input type="checkbox" data-tool="edMeta"> Volume / chapter maydonlari</label>
+      <label><input type="checkbox" data-tool="edAdd"> Yangi element qo'shish</label>
+      <label><input type="checkbox" data-tool="edLinks"> Ichki havola asboblari</label>
+    </section>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <button id="toolsReset">Standart holat</button><button id="toolsClose" class="pri">Tayyor</button>
+  </div>
+</dialog>
 <button id="fab" hidden>💬 Izoh</button>
 
 <script>
@@ -454,6 +519,12 @@ function nextImg(){let m=0;const sc=s=>{const r=/doc(\d+)\./.exec(s||'');if(r)m=
   parts.forEach(p=>p.chapters.forEach(c=>c.sections.forEach(x=>x.paras.forEach(q=>sc(q.img)))));Object.keys(imgStore).forEach(sc);
   const fmt=document.getElementById('capFmt')?.value||'webp';
   return'assets/images/doc/doc'+(m+1)+'.'+(fmt==='jpeg'?'jpg':fmt)}
+function imageNameForCurrentFormat(name){
+  const n=baseName(name||'').replace(/\.(png|jpe?g|webp)$/i,'');
+  if(!/^doc\d+$/.test(n))return name;
+  const fmt=document.getElementById('capFmt')?.value||'webp';
+  return'assets/images/doc/'+n+'.'+(fmt==='jpeg'?'jpg':fmt)
+}
 function lkStat(){let n=0,ok=0;S().paras.forEach(p=>(p.runs||[]).forEach(r=>{if(isLk(r.d)){n++;if(isLkOk(r.d))ok++}}));return[n,ok]}
 function render(){fix();
   $('partSel').innerHTML=parts.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.part)} ${esc(p.subtitle)}</option>`).join('');
@@ -547,7 +618,11 @@ function imgBody(p,i){
   fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();
     rd.onload=async()=>{if(!p.img)p.img=nextImg();snap();
       const url=await compressImageData(rd.result);
-      imgStore[p.img]=url;idbPut(p.img,url);render();msg('✓ Rasm biriktirildi · '+Math.round(url.length*.75/1024)+' KB')};rd.readAsDataURL(f);fi.value=''};
+      const old=p.img;
+      const pImgNew=imageNameForCurrentFormat(old);
+      if(imgStore[old])delete imgStore[old];
+      if(idb&&old!==pImgNew){try{idb.transaction('i','readwrite').objectStore('i').delete(old)}catch(e){}}
+      p.img=pImgNew;imgStore[p.img]=url;idbPut(p.img,url);render();msg('✓ Rasm biriktirildi · '+Math.round(url.length*.75/1024)+' KB')};rd.readAsDataURL(f);fi.value=''};
   bClr.onclick=()=>{const u=imgStore[p.img];if(!u)return;if(!confirm("Saqlangan rasm o'chirilsinmi?"))return;
     delete imgStore[p.img];if(idb){try{idb.transaction('i','readwrite').objectStore('i').delete(p.img)}catch(e){}}render()};
   bar.append(bCap,bDl,bFile,bClr,info);w.append(inp,bar,pv,fi);upd();return w}
@@ -919,7 +994,11 @@ async function captureImage(pt){const page=await pdf.getPage(pt.pn);
   const fmt=$('capFmt')?.value||'webp',mime=fmt==='jpeg'?'image/jpeg':fmt==='png'?'image/png':'image/webp';
   return canvasToDataURL(cv,mime,.92)}
 async function doCapture(pt){const p=capTarget;if(!p)return;msg('Rasm olinmoqda…');
-  try{const url=await captureImage(pt);if(!p.img)p.img=nextImg();snap();imgStore[p.img]=url;idbPut(p.img,url);capTarget=null;
+  try{const url=await captureImage(pt);if(!p.img)p.img=nextImg();snap();
+    const old=p.img;p.img=imageNameForCurrentFormat(old);
+    if(old!==p.img&&imgStore[old])delete imgStore[old];
+    if(idb&&old!==p.img){try{idb.transaction('i','readwrite').objectStore('i').delete(old)}catch(e){}}
+    imgStore[p.img]=url;idbPut(p.img,url);capTarget=null;
     if(box){box.remove();box=null}render();msg('✓ Rasm saqlandi: '+baseName(p.img)+' ('+Math.round(url.length*.75/1024)+' KB)')}
   catch(e){msg('Rasm olishda xato: '+e.message)}}
 /* oxirgi belgilangan maydonni yangi rasm elementi qilib qo'shish */
@@ -1115,6 +1194,62 @@ setHH();new ResizeObserver(setHH).observe(hdr);
 
 render();
 idbInit();
+
+/* ---------- alohida sozlanadigan panel uskunalari ---------- */
+const TOOL_KEY='pdf-kitob-panel-tools-v1';
+const TOOL_DEFAULTS={
+  pdfNav:true,pdfZoom:true,pdfExtract:true,pdfOptions:true,
+  edFormat:true,edPart:false,edSection:false,edMeta:false,edAdd:false,edLinks:false
+};
+let toolSettings={...TOOL_DEFAULTS};
+try{toolSettings={...TOOL_DEFAULTS,...JSON.parse(localStorage.getItem(TOOL_KEY)||'{}')}}catch(e){}
+function applyToolSettings(){
+  const map={
+    pdfNav:['pNav'],pdfZoom:['.pdfZoomTools'],pdfExtract:['.pdfExtractTools'],pdfOptions:['.pdfOptionTools'],
+    edFormat:['.edFormatTools'],edPart:['.edPartTools'],edSection:['.edSectionTools'],edMeta:['.edMetaTools'],edAdd:['.edAddTools']
+  };
+  Object.entries(map).forEach(([key,selectors])=>selectors.forEach(sel=>{
+    document.querySelectorAll(sel.startsWith('.')?sel:'#'+sel).forEach(el=>el.classList.toggle('toolHidden',!toolSettings[key]))
+  }));
+  [['edLinks','bDesc'],['edLinks','bLkNext'],['edLinks','bPv'],['edLinks','bLkClean']].forEach(([,id])=>{
+    const el=$(id);if(el)el.classList.toggle('toolHidden',!toolSettings.edLinks)
+  });
+  try{localStorage.setItem(TOOL_KEY,JSON.stringify(toolSettings))}catch(e){}
+}
+$('bTools').onclick=()=>{
+  document.querySelectorAll('#toolsDlg [data-tool]').forEach(cb=>cb.checked=toolSettings[cb.dataset.tool]!==false);
+  $('toolsDlg').showModal()
+};
+document.querySelectorAll('#toolsDlg [data-tool]').forEach(cb=>{
+  cb.onchange=()=>{toolSettings[cb.dataset.tool]=cb.checked;applyToolSettings()}
+});
+$('toolsClose').onclick=()=>$('toolsDlg').close();
+$('toolsReset').onclick=()=>{
+  toolSettings={...TOOL_DEFAULTS};
+  document.querySelectorAll('#toolsDlg [data-tool]').forEach(cb=>cb.checked=true);
+  applyToolSettings();msg('✓ Uskunalar standart holatga qaytdi')
+};
+applyToolSettings();
+
+/* Sichqoncha o'ng chekkaga olib borilganda tezkor uskunalar ochiladi */
+document.querySelectorAll('.hoverToolsDrawer [data-q]').forEach(btn=>{
+  btn.onclick=()=>{
+    const q=btn.dataset.q;
+    if(q==='bDesc'||q==='bLkNext'||q==='bPv'||q==='bClear'){
+      $(q).click();return
+    }
+    if(['bNewPart','bDelPart','bNewCh','bDelCh','bNewSec','bDelSec','bFillAll','bClearAll'].includes(q)){
+      $(q).click();return
+    }
+    if(q.startsWith('add-')){
+      const kind=q.slice(4),source=document.querySelector('[data-add="'+kind+'"]');
+      if(source)source.click();return
+    }
+    const n=getSelection().anchorNode;
+    if(!n||!(n.nodeType===1?n:n.parentElement).closest('[contenteditable="true"]'))return;
+    document.execCommand(q)
+  }
+});
 
 /* ochiladigan/yig'iladigan sozlamalar (holati saqlanadi) */
 function mkFold(btn,pane,key){const b=$(btn),p=$(pane);
