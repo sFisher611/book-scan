@@ -6,6 +6,7 @@
 <title>PDF → Kitob JSON</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{--bg:#f3f1ec;--pn:#fff;--ink:#1d1f24;--mut:#6b6f78;--ln:#d9d5cb;--acc:#1f5fd6;--acc2:#e7eefc;--ok:#1b7f4b;--warn:#fff4cc;--lk:#ffe0a3;--lkln:#e08a00;--lkok:#cdeedb;font-family:"Segoe UI",system-ui,sans-serif}
 @media(prefers-color-scheme:dark){:root{--bg:#15171b;--pn:#1e2127;--ink:#e8e9ec;--mut:#9a9fa9;--ln:#343943;--acc:#6b9bff;--acc2:#222c44;--ok:#4cc38a;--warn:#403a1c;--lk:#5a4012;--lkok:#1d4a33}}
@@ -120,6 +121,17 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
 .pvc canvas{display:block;border:1px solid var(--ln);border-radius:4px;background:#fff;max-width:100%;height:auto}
 .pvl{font-size:12px;color:var(--mut)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
+/* ---- rasm olish (YANGI) ---- */
+#capBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--warn);border:1px solid var(--lkln);border-radius:6px;padding:5px 9px;margin:6px 0;font-size:13px;font-weight:600}
+#capBar .sp{flex:1}
+#capBar button{padding:1px 8px;font-size:12.5px}
+#pg.cap::after{content:'';position:absolute;inset:0;border:3px solid var(--lkln);pointer-events:none}
+.pc.capping{border-color:var(--lkln);box-shadow:0 0 0 2px var(--lkln)}
+.imgb{display:flex;flex-direction:column;gap:6px}
+.imgb .ib{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.imgb .ib button{padding:2px 8px;font-size:12.5px}
+.imgb .ib .im{color:var(--mut);font-size:12px}
+.imgb img.pvi{max-width:100%;max-height:300px;object-fit:contain;align-self:flex-start;border:1px solid var(--ln);border-radius:6px;background:#fff}
 </style>
 </head>
 <body>
@@ -131,6 +143,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     <button id="bUndo">↶ Ortga</button>
     <button id="bJson">⬇ JSON</button><button id="bCopy">⧉ JSON nusxa</button>
     <button id="bDart">⬇ Dart</button><button id="bCopyDart">⧉ Dart nusxa</button>
+    <button id="bImgs" title="Kitobdagi barcha saqlangan rasmlarni (doc1.png, doc2.png …) ZIP qilib yuklab olish">🖼 Rasmlar ⬇ ZIP</button>
     <span id="msg"></span>
   </div>
 </header>
@@ -144,6 +157,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
     <button id="zFill" title="Oynani ekran balandligiga moslash (⇕). Qo'lda: pastdagi ⋯ ajratgichni suring">⇕</button>
     <button id="zPage" title="Butun sahifani sig'dirish (9)">⛶</button>
   </div>
+  <div id="capBar" hidden><span id="capTxt">🖼 Rasm olish rejimi: PDFda kerakli joyni belgilang (aniqroq bo'lishi uchun avval kattalashtiring).</span><span class="sp"></span><button id="capCancel">✖ Bekor (Esc)</button></div>
   <div class="pdet">
   <div class="row">
     <button id="zOut" title="Kichraytirish (−)">−</button><span id="zLbl">140%</span><button id="zIn" title="Kattalashtirish (+)">＋</button><button id="zFit" title="Kenglikka moslash (0)">↔</button>
@@ -152,8 +166,10 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
   </div>
   <div class="row">
     <label>Oraliq <input type="number" id="rA" min="1" style="width:60px"> – <input type="number" id="rB" min="1" style="width:60px"></label>
-    <button id="bRange">Oraliqni qo'sh</button>
+    <button id="bRange">Oraliqni qo'shish</button>
     <button id="bRegion">Belgilanganini qo'sh</button>
+    <button id="bImgRegion" title="PDFda oxirgi belgilangan maydonni yangi rasm (docN.png) qilib saqlash">🖼 Belgilanganini rasm qil</button>
+    <label title="Rasm PDF masshtabidan mustaqil, shu zichlikda yuqori aniqlikda olinadi">Rasm sifati <select id="capQ"><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option><option value="6">6×</option></select></label>
   </div>
   <div class="row">
     <label><input type="checkbox" id="cAuto" checked> Belgilaganda avtomatik qo'shish</label>
@@ -171,6 +187,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
   </div>
   <div id="vsplit" role="separator" aria-orientation="horizontal" title="Suring: PDF oynasi balandligini o'zgartirish (ikki marta bosish — ekranga moslash)"></div>
   <p class="hint pdet">PDF sahifasida sichqoncha bilan to'rtburchak chizing — ichidagi matn abzaslarga ajratilib, bold/italic bilan o'ng tomondagi muharrirga tushadi. Oraliq tugmasi butun sahifalarni birdan qo'shadi.<br>
+  <b>🖼 Rasm:</b> muharrirda «＋ Rasm» yoki rasm kartasidagi «🎯 PDFdan olish» ni bosing, so'ng PDFda kerakli joyni belgilang — u <code>docN.png</code> nomi bilan yuqori aniqlikda (sifat 2×–6×) saqlanadi. Aniqroq belgilash uchun PDFni kattalashtirishingiz mumkin. Rasmlarni kartadagi «⬇ Yuklab olish» yoki tepadagi «🖼 Rasmlar ⬇ ZIP» bilan yuklab oling.<br>
   <b>Tugmalar:</b> <kbd>←</kbd>/<kbd>→</kbd> yoki <kbd>PageUp</kbd>/<kbd>PageDown</kbd> — sahifa, <kbd>Home</kbd>/<kbd>End</kbd> — birinchi/oxirgi, <kbd>+</kbd>/<kbd>−</kbd> — masshtab, <kbd>0</kbd> — kenglikka moslash. <kbd>Ctrl</kbd>+g'ildirak — masshtab. Panellar orasidagi ⋮ chiziqni sichqoncha bilan siljitib, PDF oynasini kengaytirish/toraytirish mumkin (ikki marta bosish — asl holat). Matn yozayotganda: <kbd>Alt</kbd>+<kbd>PageDown</kbd>/<kbd>PageUp</kbd> yoki <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd>.</p>
 </section>
 <div id="split" role="separator" aria-orientation="vertical" title="Sichqoncha bilan suring: PDF oynasini kengaytirish / toraytirish (ikki marta bosish — asl holat)"></div>
@@ -213,7 +230,7 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
       <button id="bFillAll" class="pri" title="Barcha bob, chapter va section'larda bo'sh volume/chapter/title/subtitle maydonlarini to'ldiradi">✨ Hammasini to'ldirish</button>
       <span class="hint">Bo'sh qoldirsangiz part/subtitle'dan avtomatik olinadi (kulrang yozuv).</span>
     </div>
-      <div class="row tb edTools"><button data-add="p">＋ Abzas</button><button data-add="img">＋ Rasm</button><button data-add="sep">＋ Σ</button><button data-add="evo">＋ Evolution</button><button data-add="h">＋ Sarlavha</button><button data-add="table">▦ Jadval</button><button data-add="ul">• Ro'yxat</button><button data-add="ol">1. Ro'yxat</button></div>
+      <div class="row tb edTools"><button data-add="p">＋ Abzas</button><button data-add="img" title="Yangi rasm: PDFda joyni belgilab olinadi">＋ Rasm</button><button data-add="sep">＋ Σ</button><button data-add="evo">＋ Evolution</button><button data-add="h">＋ Sarlavha</button><button data-add="table">▦ Jadval</button><button data-add="ul">• Ro'yxat</button><button data-add="ol">1. Ro'yxat</button></div>
     </div>
   </div>
   <p class="hint edTools edet">Enter — abzasni kursor joyidan ikkiga bo'ladi. Abzas boshida Backspace — oldingisiga qo'shadi. Belgilangan matnga B / I / U / <s>S</s> (o'rtasiga chizish) va razmer (A− / A＋ yoki raqam + Enter) qo'llanadi. <b>Izoh:</b> so'zni belgilab 💬 Izoh tugmasini bosing — JSON'ga <code>discription</code> maydoni bilan tushadi; izohli so'zni <kbd>Ctrl</kbd>+bosib tahrirlash mumkin. <b>🔗 Ichki havola:</b> PDFdagi havolali matn to'q sariq rangda belgilanadi va abzas tagida «PDFning qaysi joyi → qaysi sahifa/matn» ko'rsatiladi. U yerdan havolani <b>qoldirish (✓)</b>, <b>olib tashlash</b>, <b>oldingi matnga biriktirish</b> yoki matni bilan o'chirish mumkin. <b>👁 PDFda ko'rish</b> — havola turgan joy (to'q sariq) va u olib boradigan joy (yashil — izohga olingan matn) kichik oynada chiqadi, asosiy PDF o'zgarmaydi; ＋ Keyingi qator / − Qator bilan izohga olinadigan matnni kengaytirish yoki qisqartirish, izoh matnini esa to'g'ridan-to'g'ri tahrirlash mumkin. Matn abzasidagi ⯇/▭/⯈ tugmasi matnni chap/markaz/o'ngga tekislaydi. Bobning "part/subtitle" nomidan volume, chapter, section title/subtitle avtomatik to'ldiriladi — xohlasangiz yuqoridagi maydonlarda o'zgartiring. Bir chapter ichida bir nechta section ochish mumkin (＋ Section).</p>
@@ -269,6 +286,28 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({parts,cur,cc,cs}))}
 let saveT;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,400)}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.parts&&s.parts.length){parts=s.parts;cur=s.cur||0;cc=s.cc||0;cs=s.cs||0}}catch(e){}
 fix();
+
+/* ---------- rasmlar ombori (YANGI): yo'l -> dataURL; IndexedDB'da saqlanadi ---------- */
+const imgStore={};let idb=null,capTarget=null,lastPts=null;
+const baseName=p=>((p||'').split('/').pop())||'image.png';
+function idbOpen(){return new Promise(res=>{try{const rq=indexedDB.open('pdf-kitob-img',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('i');rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)}catch(e){res(null)}})}
+async function idbInit(){idb=await idbOpen();if(!idb)return;
+  await new Promise(res=>{try{const rq=idb.transaction('i').objectStore('i').openCursor();
+    rq.onsuccess=()=>{const c=rq.result;if(c){if(!imgStore[c.key])imgStore[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}});
+  render()}
+function idbPut(k,v){if(!idb)return;try{idb.transaction('i','readwrite').objectStore('i').put(v,k)}catch(e){}}
+function dlData(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function usedImgs(){const s=new Set();parts.forEach(p=>p.chapters.forEach(c=>c.sections.forEach(x=>x.paras.forEach(q=>{if(q.k==='img'&&q.img)s.add(q.img)}))));return[...s]}
+function capBarUpd(){const on=!!capTarget;$('capBar').hidden=!on;$('pg').classList.toggle('cap',on);
+  if(on)$('capTxt').textContent='🖼 Rasm olish rejimi → '+baseName(capTarget.img)+': PDFda kerakli joyni belgilang (aniqroq bo\'lishi uchun kattalashtiring).'}
+function setCap(p){capTarget=p||null;render()}
+$('capCancel').onclick=()=>setCap(null);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&capTarget)setCap(null)});
+$('bImgs').onclick=async()=>{const names=usedImgs().filter(n=>imgStore[n]);if(!names.length)return msg("Saqlangan rasm yo'q");
+  if(names.length>1&&typeof JSZip!=='undefined'){
+    const z=new JSZip();names.forEach(n=>z.file(n.replace(/^\/+/,''),imgStore[n].split(',')[1],{base64:true}));
+    const b=await z.generateAsync({type:'blob'}),u=URL.createObjectURL(b);dlData(u,'rasmlar.zip');setTimeout(()=>URL.revokeObjectURL(u),2000);msg('✓ '+names.length+' ta rasm (ZIP)')}
+  else{names.forEach((n,i)=>setTimeout(()=>dlData(imgStore[n],baseName(n)),i*350));msg('✓ '+names.length+' ta rasm yuklanmoqda')}};
 
 /* ---------- run helpers ---------- */
 function norm(rs){const o=[];for(const r of rs){if(!r.t)continue;const l=o[o.length-1];
@@ -358,16 +397,18 @@ $('bCopy').onclick=()=>copy(toJson());
 $('bCopyDart').onclick=()=>copy(toDart());
 $('bImp').onclick=()=>$('fImp').click();
 $('fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const np=parseBook(await f.text());snap();parts=np;cur=0;cc=0;cs=0;render();msg('✓ Yuklandi: '+np.length+' bob')}
+  try{const np=parseBook(await f.text());snap();parts=np;cur=0;cc=0;cs=0;capTarget=null;render();msg('✓ Yuklandi: '+np.length+' bob')}
   catch(err){alert("Faylni o'qib bo'lmadi: "+err.message)}e.target.value=''};
 $('bUndo').onclick=doUndo;
-function doUndo(){if(!undo.length)return msg('Ortga qaytadigan narsa yo\'q');const s=JSON.parse(undo.pop());parts=s.parts;cur=s.cur;cc=s.cc||0;cs=s.cs||0;render()}
+function doUndo(){if(!undo.length)return msg('Ortga qaytadigan narsa yo\'q');const s=JSON.parse(undo.pop());parts=s.parts;cur=s.cur;cc=s.cc||0;cs=s.cs||0;capTarget=null;render()}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.closest?.('.txt,input')){e.preventDefault();doUndo()}});
 
 /* ---------- editor ---------- */
 const list=$('list');
 const KINDS=[['p','Abzas'],['h','Sarlavha (qalin 18)'],['evo','Evolution'],['cap','Izoh (chizilgan)'],['img','Rasm'],['sep','Σ chiziq'],['table','Jadval'],['ul','Ro\'yxat •'],['ol','Ro\'yxat 1.']];
-function nextImg(){let m=0;parts.forEach(p=>p.chapters.forEach(c=>c.sections.forEach(x=>x.paras.forEach(q=>{const r=/doc(\d+)\./.exec(q.img||'');if(r)m=Math.max(m,+r[1])}))));return'assets/images/doc/doc'+(m+1)+'.png'}
+function nextImg(){let m=0;const sc=s=>{const r=/doc(\d+)\./.exec(s||'');if(r)m=Math.max(m,+r[1])};
+  parts.forEach(p=>p.chapters.forEach(c=>c.sections.forEach(x=>x.paras.forEach(q=>sc(q.img)))));Object.keys(imgStore).forEach(sc);
+  return'assets/images/doc/doc'+(m+1)+'.png'}
 function lkStat(){let n=0,ok=0;S().paras.forEach(p=>(p.runs||[]).forEach(r=>{if(isLk(r.d)){n++;if(isLkOk(r.d))ok++}}));return[n,ok]}
 function render(){fix();
   $('partSel').innerHTML=parts.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.part)} ${esc(p.subtitle)}</option>`).join('');
@@ -376,10 +417,13 @@ function render(){fix();
   $('chSel').innerHTML=P().chapters.map((c,i)=>`<option value="${i}">Chapter ${i+1} · ${esc(c.chapter??ap)}</option>`).join('');$('chSel').value=cc;
   $('secSel').innerHTML=CH().sections.map((x,i)=>`<option value="${i}">Section ${i+1} · ${esc(x.title??nm)}</option>`).join('');$('secSel').value=cs;
   [['fVol',CH().volume,nm],['fChap',CH().chapter,ap],['fSecT',S().title,nm],['fSecS',S().subtitle,ap]].forEach(([id,v,ph])=>{$(id).value=v??'';$(id).placeholder=ph||'(bo\'sh)'});
+  if(capTarget&&!S().paras.includes(capTarget))capTarget=null;
   list.innerHTML='';S().paras.forEach((p,i)=>list.appendChild(card(p,i)));
   const[ln,lo]=lkStat();
   $('cnt').textContent=S().paras.length+' ta element · '+P().chapters.length+' chapter, '+CH().sections.length+' section'+(ln?' · 🔗 '+ln+' havola ('+lo+' ✓)':'');
   $('bLkNext').textContent='🔗 Keyingi havola'+(ln?' ('+ln+')':'');
+  const ni=usedImgs().filter(n=>imgStore[n]).length;$('bImgs').textContent='🖼 Rasmlar ⬇ ZIP'+(ni?' ('+ni+')':'');
+  capBarUpd();
   save();if(jsMode){folded.clear();buildJs();renderJs()}}
 const NOTEXT=['img','sep','table','ul','ol'];
 const defHead=()=>({runs:[{t:'Sarlavha',b:false,i:false,u:false}],align:'left'});
@@ -433,6 +477,33 @@ function listBody(p,i){
       else if(e.key==='Backspace'&&k>0&&atStart(li)){e.preventDefault();snap();p.items[k-1]=joinRuns(p.items[k-1],p.items[k]);p.items.splice(k,1);render();focusEl(nth(k-1))}};
     L.appendChild(li)});
   return L}
+
+/* ---------- rasm kartasi (YANGI) ---------- */
+function imgBody(p,i){
+  const w=document.createElement('div');w.className='imgb';
+  const inp=document.createElement('input');inp.type='text';inp.value=p.img||'';inp.onfocus=()=>lastIdx=i;
+  const bar=document.createElement('div');bar.className='ib';
+  const bCap=document.createElement('button');
+  const bDl=document.createElement('button');bDl.textContent='⬇ Yuklab olish';bDl.title='Bu rasmni '+'docN.png nomi bilan yuklab olish';
+  const bFile=document.createElement('button');bFile.textContent='📁 Fayldan';bFile.title='Kompyuterdan rasm faylini biriktirish';
+  const bClr=document.createElement('button');bClr.textContent='🗑 Rasmni olib tashlash';bClr.title="Saqlangan rasmni o'chiradi (element qoladi)";
+  const info=document.createElement('span');info.className='im';
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
+  const pv=document.createElement('img');pv.className='pvi';pv.alt='';
+  const upd=()=>{const u=imgStore[p.img];pv.hidden=!u;if(u)pv.src=u;bDl.disabled=!u;bClr.disabled=!u;
+    info.textContent=u?baseName(p.img)+' · '+Math.round(u.length*.75/1024)+' KB':'Rasm hali olinmagan — «🎯 PDFdan olish»ni bosing';
+    bCap.textContent=capTarget===p?'✖ Olishni bekor qilish':(u?'🎯 Qayta olish':'🎯 PDFdan olish');
+    bCap.classList.toggle('pri',capTarget===p)};
+  inp.oninput=()=>{p.img=inp.value;upd();saveSoon()};
+  bCap.onclick=()=>{if(capTarget===p)return setCap(null);if(!pdf)return msg('Avval PDF oching');
+    if(!p.img)p.img=nextImg();setCap(p);msg('PDFda rasm joyini belgilang')};
+  bDl.onclick=()=>{const u=imgStore[p.img];if(u)dlData(u,baseName(p.img))};
+  bFile.onclick=()=>fi.click();
+  fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{if(!p.img)p.img=nextImg();snap();imgStore[p.img]=rd.result;idbPut(p.img,rd.result);render();msg('✓ Rasm biriktirildi')};rd.readAsDataURL(f);fi.value=''};
+  bClr.onclick=()=>{const u=imgStore[p.img];if(!u)return;if(!confirm("Saqlangan rasm o'chirilsinmi?"))return;
+    delete imgStore[p.img];if(idb){try{idb.transaction('i','readwrite').objectStore('i').delete(p.img)}catch(e){}}render()};
+  bar.append(bCap,bDl,bFile,bClr,info);w.append(inp,bar,pv,fi);upd();return w}
 
 /* ---------- ichki havolalar (Internal Link) boshqaruvi ---------- */
 const fire=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -496,12 +567,12 @@ $('bLkClean').onclick=()=>{const[n]=lkStat();if(!n)return msg('Bu section\'da ic
   render();msg('✓ '+n+' ta havola olib tashlandi')};
 
 function card(p,i){
-  const d=document.createElement('div');d.className='pc k-'+p.k+(p.al?' al-'+p.al:'');
+  const d=document.createElement('div');d.className='pc k-'+p.k+(p.al?' al-'+p.al:'')+(p===capTarget?' capping':'');
   const txtK=!NOTEXT.includes(p.k),alLbl=p.al==='center'?'▭ Markaz':p.al==='right'?"⯈ O'ng":'⯇ Chap';
   d.innerHTML=`<div class="ph"><span class="ix">${i+1}</span><select>${KINDS.map(k=>`<option value="${k[0]}"${k[0]===p.k?' selected':''}>${k[1]}</option>`).join('')}</select>${txtK?`<button data-a="al" title="Tekislash: chap → markaz → o'ng">${alLbl}</button>`:''}<span class="sp"></span>
   <button data-a="up">↑</button><button data-a="dn">↓</button><button data-a="mg" title="Oldingi abzasga qo'shish">⤒ Ulash</button><button data-a="add" title="Pastiga yangi abzas">＋</button><button data-a="del">🗑</button></div>`;
   let body;
-  if(p.k==='img'){body=document.createElement('input');body.type='text';body.value=p.img||'';body.oninput=()=>{p.img=body.value;saveSoon()};body.onfocus=()=>lastIdx=i}
+  if(p.k==='img')body=imgBody(p,i);
   else if(p.k==='sep'){body=document.createElement('div');body.className='sepmark';body.textContent='Σ'}
   else if(p.k==='table')body=tableBody(p,i);
   else if(p.k==='ul'||p.k==='ol')body=listBody(p,i);
@@ -534,11 +605,13 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
     const m=/(\d+)\D+(\d+)/.exec(v)||[0,3,2],R=Math.max(1,Math.min(50,+m[1])),C=Math.max(1,Math.min(20,+m[2]));
     q.headers=Array.from({length:C},defHead);q.rows=Array.from({length:R-1},()=>Array.from({length:C},()=>({runs:[]})))}
   if(k==='ul'||k==='ol')q.items=[[]];
-  snap();const at=(lastIdx>=0&&lastIdx<S().paras.length)?lastIdx+1:S().paras.length;S().paras.splice(at,0,q);render();focusIdx(at)});
+  snap();const at=(lastIdx>=0&&lastIdx<S().paras.length)?lastIdx+1:S().paras.length;S().paras.splice(at,0,q);
+  if(k==='img'){if(pdf){capTarget=q;msg('PDFda rasm joyini belgilang')}else msg('Rasm qo\'shildi — PDF ochilgach «🎯 PDFdan olish»ni bosing')}
+  render();focusIdx(at)});
 $('bClearAll').onclick=()=>{
   const n=parts.reduce((a,p)=>a+p.chapters.reduce((b,c)=>b+c.sections.reduce((d,x)=>d+x.paras.length,0),0),0);
   if(!confirm('BUTUN kitob tozalansinmi?\n\n'+parts.length+" ta bob va "+n+" ta element o'chiriladi, bitta bo'sh bob qoladi.\n(↶ Ortga bilan qaytarish mumkin)"))return;
-  snap();parts=[{part:'Introduction',subtitle:'',chapters:[newCh()]}];cur=0;cc=0;cs=0;lastIdx=-1;render();msg('✓ Butun kitob tozalandi')};
+  snap();parts=[{part:'Introduction',subtitle:'',chapters:[newCh()]}];cur=0;cc=0;cs=0;lastIdx=-1;capTarget=null;render();msg('✓ Butun kitob tozalandi')};
 $('bClear').onclick=()=>{if(!S().paras.length)return msg("Bob allaqachon bo'sh");
   if(!confirm("Bu bobdagi barcha matn, jadval va ro'yxatlar o'chirilsinmi? (↶ Ortga bilan qaytarish mumkin)"))return;
   snap();S().paras=[];lastIdx=-1;render();msg('🧹 Tozalandi')};
@@ -747,6 +820,32 @@ async function addPages(a,b){if(!pdf)return;a=Math.max(1,a||pageNo);b=Math.min(p
     const ps=buildParas(await pageItems(page),page.view[3],$('cHF').checked);n+=ps.length;nl+=countLk(ps);appendParas(ps)}
   msg(n+' abzas qo\'shildi ('+a+'–'+b+')'+(nl?' · 🔗 '+nl+' havola':''))}
 
+/* ---------- PDF → rasm (YANGI) ---------- */
+/* ekrandagi to'rtburchak -> PDF nuqtalari (masshtabdan mustaqil) */
+function toPts(q){const[a,b]=vp.convertToPdfPoint(q.x0,q.y0),[c,d]=vp.convertToPdfPoint(q.x1,q.y1);
+  return{pn:pageNo,x0:Math.min(a,c),x1:Math.max(a,c),y0:Math.min(b,d),y1:Math.max(b,d)}}
+/* belgilangan joyni ekran masshtabidan mustaqil, yuqori aniqlikda PNG qilish */
+async function captureImage(pt){const page=await pdf.getPage(pt.pn);
+  let sc=+$('capQ').value||3;const w=pt.x1-pt.x0,h=pt.y1-pt.y0;
+  while(sc>1&&w*sc*h*sc>36e6)sc-=.25;
+  const v=page.getViewport({scale:sc});
+  const[ax,ay]=v.convertToViewportPoint(pt.x0,pt.y1),[bx,by]=v.convertToViewportPoint(pt.x1,pt.y0);
+  const px=Math.min(ax,bx),py=Math.min(ay,by),cw=Math.max(1,Math.ceil(Math.abs(bx-ax))),ch=Math.max(1,Math.ceil(Math.abs(by-ay)));
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);
+  await page.render({canvasContext:ctx,viewport:v,transform:[1,0,0,1,-px,-py]}).promise;
+  return cv.toDataURL('image/png')}
+async function doCapture(pt){const p=capTarget;if(!p)return;msg('Rasm olinmoqda…');
+  try{const url=await captureImage(pt);if(!p.img)p.img=nextImg();snap();imgStore[p.img]=url;idbPut(p.img,url);capTarget=null;
+    if(box){box.remove();box=null}render();msg('✓ Rasm saqlandi: '+baseName(p.img)+' ('+Math.round(url.length*.75/1024)+' KB)')}
+  catch(e){msg('Rasm olishda xato: '+e.message)}}
+/* oxirgi belgilangan maydonni yangi rasm elementi qilib qo'shish */
+$('bImgRegion').onclick=async()=>{if(!pdf)return msg('Avval PDF oching');if(!lastPts)return msg('Avval PDFda maydon belgilang');
+  try{msg('Rasm olinmoqda…');const url=await captureImage(lastPts),name=nextImg();snap();
+    imgStore[name]=url;idbPut(name,url);const q={k:'img',img:name,runs:[]};
+    const at=(lastIdx>=0&&lastIdx<S().paras.length)?lastIdx+1:S().paras.length;S().paras.splice(at,0,q);
+    render();msg('✓ Rasm saqlandi: '+baseName(name))}catch(e){msg('Rasm olishda xato: '+e.message)}};
+
 /* ---------- PDF: viewer (o'zgarishsiz) ---------- */
 let rtask=null;
 async function showPage(){if(!pdf)return;const id=++renderId;
@@ -792,7 +891,9 @@ ov.onpointermove=e=>{if(!drag)return;const r=ov.getBoundingClientRect();upd(e.cl
 ov.onpointerup=e=>{if(!drag)return;const r=ov.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   const q={x0:Math.min(drag.x,x),y0:Math.min(drag.y,y),x1:Math.max(drag.x,x),y1:Math.max(drag.y,y)};drag=null;
   if(q.x1-q.x0<8||q.y1-q.y0<8){box.remove();return}
-  lastRect=q;if($('cAuto').checked)addRegion(q)};
+  lastRect=q;lastPts=toPts(q);
+  if(capTarget){doCapture(lastPts);return}
+  if($('cAuto').checked)addRegion(q)};
 
 /* ---------- belgilangan matn razmeri ---------- */
 let selSave=null;const edOf=n=>{const el=n&&(n.nodeType===1?n:n.parentElement);return el&&el.closest?el.closest('[contenteditable="true"]'):null};
@@ -929,6 +1030,7 @@ const hdr=document.querySelector('header'),setHH=()=>document.documentElement.st
 setHH();new ResizeObserver(setHH).observe(hdr);
 
 render();
+idbInit();
 
 /* ochiladigan/yig'iladigan sozlamalar (holati saqlanadi) */
 function mkFold(btn,pane,key){const b=$(btn),p=$(pane);
