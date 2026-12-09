@@ -307,6 +307,14 @@ body.vdragging{cursor:row-resize;user-select:none}body.vdragging #ov{pointer-eve
 <div class="row" style="justify-content:flex-end;margin-top:10px">
 <button class="danger" id="dRm">Izohni o'chirish</button><button id="dCancel">Bekor</button><button class="pri" id="dSave">Saqlash</button></div>
 <p class="hint">Ctrl+Enter — saqlash</p></dialog>
+<dialog id="imgAsk">
+  <h3 style="margin:0 0 8px">Matn topilmadi</h3>
+  <p class="hint" style="margin:0 0 12px">Belgilangan maydon rasm sifatida saqlansinmi?</p>
+  <div class="row" style="justify-content:flex-end">
+    <button id="imgAskNo">Yo'q</button>
+    <button id="imgAskYes" class="pri">Ha, rasm qil</button>
+  </div>
+</dialog>
 <dialog id="toolsDlg">
   <h3 style="margin:0 0 4px">Uskunalar panelini sozlash</h3>
   <p class="hint" style="margin:0">Har bir panel uchun faqat kerakli boshqaruvlarni ko'rsating.</p>
@@ -932,10 +940,17 @@ function appendParas(np){if(!np.length)return;snap();const ps=S().paras,last=ps[
     last.runs=joinRuns(last.runs,first.runs);np.shift()}
   ps.push(...np);render();if(list.lastElementChild)list.lastElementChild.scrollIntoView({block:'nearest'})}
 const countLk=ps=>ps.reduce((a,p)=>a+p.runs.filter(r=>isLk(r.d)).length,0);
+let pendingImageRect=null;
 async function addRegion(r){if(!pdf||!vp)return;const page=await pdf.getPage(pageNo);
   const [a,b]=vp.convertToPdfPoint(r.x0,r.y0),[c,d]=vp.convertToPdfPoint(r.x1,r.y1);
   const x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d);
   const its=(await pageItems(page)).filter(t=>{const cx=t.x+t.w/2,cy=t.y+t.h/2;return cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1});
+  const hasText=its.some(t=>t.s&&t.s.trim());
+  if(!hasText){
+    pendingImageRect=toPts(r);
+    $('imgAsk').showModal();
+    return
+  }
   const ps=buildParas(its,page.view[3],false),n=countLk(ps);appendParas(ps);msg(ps.length+' abzas qo\'shildi'+(n?' · 🔗 '+n+' havola':''))}
 async function addPages(a,b){if(!pdf)return;
   if(!Number.isFinite(a)||!Number.isFinite(b))return msg('Sahifa raqamlarini tekshiring');
@@ -1002,11 +1017,22 @@ async function doCapture(pt){const p=capTarget;if(!p)return;msg('Rasm olinmoqda�
     if(box){box.remove();box=null}render();msg('✓ Rasm saqlandi: '+baseName(p.img)+' ('+Math.round(url.length*.75/1024)+' KB)')}
   catch(e){msg('Rasm olishda xato: '+e.message)}}
 /* oxirgi belgilangan maydonni yangi rasm elementi qilib qo'shish */
+async function addCapturedRegion(pt){
+  try{
+    msg('Rasm olinmoqda…');
+    const url=await captureImage(pt),name=nextImg();
+    snap();imgStore[name]=url;idbPut(name,url);
+    S().paras.push({k:'img',img:name,runs:[]});
+    render();msg('✓ Matnsiz maydon rasm sifatida saqlandi: '+baseName(name));
+  }catch(e){msg('Rasm olishda xato: '+e.message)}
+}
+$('imgAskYes').onclick=async()=>{
+  const pt=pendingImageRect;pendingImageRect=null;$('imgAsk').close();
+  if(pt)await addCapturedRegion(pt)
+};
+$('imgAskNo').onclick=()=>{pendingImageRect=null;$('imgAsk').close()};
 $('bImgRegion').onclick=async()=>{if(!pdf)return msg('Avval PDF oching');if(!lastPts)return msg('Avval PDFda maydon belgilang');
-  try{msg('Rasm olinmoqda…');const url=await captureImage(lastPts),name=nextImg();snap();
-    imgStore[name]=url;idbPut(name,url);const q={k:'img',img:name,runs:[]};
-    const at=(lastIdx>=0&&lastIdx<S().paras.length)?lastIdx+1:S().paras.length;S().paras.splice(at,0,q);
-    render();msg('✓ Rasm saqlandi: '+baseName(name))}catch(e){msg('Rasm olishda xato: '+e.message)}};
+  await addCapturedRegion(lastPts)};
 
 /* ---------- PDF: viewer (o'zgarishsiz) ---------- */
 let rtask=null;
